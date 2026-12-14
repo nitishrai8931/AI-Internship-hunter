@@ -59,3 +59,11 @@ Committed Phase 2.1 locally as ddfbf72. Verified the pre-2.2 backup by restoring
 On an isolated PostgreSQL 17 cluster, upgrade, downgrade, re-upgrade and drift checks passed. Synthetic identity fixtures verified case-insensitive uniqueness, all three foreign keys, deletion behavior, session lifetime, restricted columns, append-only audit permissions and transaction-scoped isolation. Added the probe to CI. Hosted execution remains unverified.
 
 Applied 0002_identity on the unchanged cluster. All four tables are empty, owned by hunter_owner and force row security. No Alembic drift. All seven backend regression tests passed before and after upgrade. Ruff passed, all four services healthy. No account workflows or frontend changes. Phase 2.2 remains uncommitted.
+
+## 2026-12-14 - Phase 2.3 registration
+
+Phase 2.2 was reviewed, scanned and committed locally as a97494b. The pre-2.3 backup restored successfully with matching checksums, row counts, policies and revision. Rehearsed 0003_registration upgrade, downgrade and re-upgrade before applying to the existing volume. Alembic reported no drift. All four tables retained forced RLS. No test accounts or sessions were created on the persistent database.
+
+POST /api/v1/auth/register enforces validation, bounded Argon2id, origin and custom-header CSRF checks, and an atomic Redis rolling window. Registration uses a restricted function with a generated transaction-local actor. Concurrent duplicates returned the same 202 and created one user and profile. A forced profile failure rolled back the user insert. The first Redis outage test timed out. After disabling retries and bounding the check, the real outage returned 503 in about three seconds and created no account. Scoped the earlier isolation probe to its own fixtures and verified it alongside registration records.
+
+All 23 backend tests, Ruff and pip check passed. The disposable stack verified limits, rollback, audit sanitization, forced RLS, digest verification and context restoration. Live health and OpenAPI checks passed. All four services healthy. Hosted CI not run. No login, session creation or frontend work. Phase 2.1 (ddfbf72), Phase 2.2 (a97494b) and Phase 2.3 are verified locally on codex/phase-2-authentication. Phase 1 remains on main. Phase 2.4 is pending approval.

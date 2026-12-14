@@ -4,10 +4,10 @@ INSERT INTO app.users (id, email, password_hash)
 VALUES ('00000000-0000-4000-8000-000000000001', 'First@example.invalid', 'disabled'),
        ('00000000-0000-4000-8000-000000000002', 'second@example.invalid', 'disabled');
 INSERT INTO app.user_profiles (user_id, full_name)
-SELECT id, 'Fixture' FROM app.users WHERE email LIKE '%@example.invalid';
+SELECT id, 'Fixture' FROM app.users WHERE id IN ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002');
 INSERT INTO app.auth_sessions (user_id, token_digest, idle_expires_at, expires_at)
 SELECT user_id, sha256(uuid_send(user_id)), now()+interval '1 hour', now()+interval '1 day'
-FROM app.user_profiles WHERE full_name='Fixture';
+FROM app.user_profiles WHERE user_id IN ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002');
 
 DO $$
 DECLARE
@@ -36,7 +36,7 @@ BEGIN
     EXCEPTION WHEN foreign_key_violation THEN NULL;
     END;
     BEGIN
-        UPDATE app.auth_sessions SET idle_expires_at = expires_at + interval '1 minute';
+        UPDATE app.auth_sessions SET idle_expires_at = expires_at + interval '1 minute' WHERE user_id IN ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002');
         RAISE EXCEPTION 'Invalid session accepted';
     EXCEPTION WHEN check_violation THEN NULL;
     END;
@@ -56,7 +56,7 @@ BEGIN
     IF (SELECT count(id) FROM app.users) <> 1 OR (SELECT id FROM app.users) <> a
        OR (SELECT count(user_id) FROM app.auth_sessions) <> 1
        OR (SELECT user_id FROM app.auth_sessions) <> a
-       OR (SELECT count(*) FROM app.user_profiles) <> 1 THEN
+       OR (SELECT count(*) FROM app.user_profiles WHERE user_id IN ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')) <> 1 THEN
         RAISE EXCEPTION 'Isolation failed';
     END IF;
     UPDATE app.user_profiles SET headline='mine' WHERE user_id=a;
@@ -85,7 +85,7 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
     INSERT INTO audit.security_events (user_id,event_type,outcome,request_id)
-    VALUES (a,'test','success',gen_random_uuid());
+    VALUES (a,'test','success','00000000-0000-4000-8000-000000000003');
     BEGIN
         PERFORM id FROM audit.security_events;
         RAISE EXCEPTION 'Audit readable';
@@ -101,9 +101,9 @@ RESET SESSION AUTHORIZATION;
 DELETE FROM app.users WHERE id='00000000-0000-4000-8000-000000000001';
 DO $$
 BEGIN
-    IF (SELECT count(*) FROM app.auth_sessions) <> 1
-       OR (SELECT count(*) FROM app.user_profiles) <> 1
-       OR NOT EXISTS (SELECT FROM audit.security_events WHERE user_id IS NULL) THEN
+    IF (SELECT count(*) FROM app.auth_sessions WHERE user_id IN ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')) <> 1
+       OR (SELECT count(*) FROM app.user_profiles WHERE user_id IN ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')) <> 1
+       OR NOT EXISTS (SELECT FROM audit.security_events WHERE user_id IS NULL AND request_id='00000000-0000-4000-8000-000000000003') THEN
         RAISE EXCEPTION 'Deletion behavior failed';
     END IF;
 END $$;

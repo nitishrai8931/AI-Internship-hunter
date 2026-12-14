@@ -1,33 +1,13 @@
-from functools import lru_cache
-
 from fastapi import FastAPI, Response
-from redis import Redis, RedisError
-from sqlalchemy import create_engine, text
+from redis import RedisError
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from .config import CacheSettings, RuntimeSettings
+from .database import cache, engine
+from .registration import router
 
 app = FastAPI(title="AI Internship Hunter", version="0.1.0")
-
-
-@lru_cache
-def engine():
-    url = RuntimeSettings().url()
-    return create_engine(
-        url, pool_pre_ping=True, pool_timeout=2,
-        connect_args={"connect_timeout": 3, "options": "-c statement_timeout=3000"},
-    )
-
-
-@lru_cache
-def cache():
-    settings = CacheSettings()
-    return Redis(
-        host=settings.redis_host,
-        port=settings.redis_port,
-        password=settings.redis_password.get_secret_value(),
-        socket_timeout=2, socket_connect_timeout=2,
-    )
+app.include_router(router)
 
 
 def postgres_ready():

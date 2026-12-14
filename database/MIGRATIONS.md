@@ -31,10 +31,16 @@ Before database changes, take a custom-format pg_dump and role export without pa
 
 Email uniqueness uses PostgreSQL lower(btrim(email)) on the generated email_normalized column. Input cannot contain whitespace. This is a case-insensitive product policy, not provider-specific alias or international address canonicalization. Profiles are optional one-to-one until registration creates them. User deletion cascades to profiles and sessions and nulls audit attribution. Only reason_code is allowed in event metadata.
 
-The runtime receives selected user and session columns, profile reads and restricted profile updates, plus append-only event access. It cannot fetch password or token digests. Digest fields are deferred in ORM queries. No identity provisioning or login privileges are granted. Security event inserts must omit server-generated columns and avoid implicit RETURNING, since the runtime cannot read the audit table.
+The runtime receives selected user and session columns, profile reads and restricted profile updates, plus append-only event access. It cannot fetch password or token digests. Digest fields are deferred in ORM queries. No direct user or profile insertion or login privileges are granted. Security event inserts must omit server-generated columns and avoid implicit RETURNING, since the runtime cannot read the audit table.
 
 The four tables force row security. Without a transaction-local hunter.user_id, user data is invisible and only unattributed audit inserts are allowed. Future trusted server code must derive the UUID from a validated session, use parameterized set_config with the local flag true inside the request transaction and never trust a client-supplied ID. The database role can set its own custom variables. These policies protect against accidental unscoped queries, not arbitrary SQL execution. Pre-authentication lookups require separately reviewed permissions.
 
 Run tests/identity.sql only on an isolated migrated empty database with psql -X -v ON_ERROR_STOP=1 as the test administrator. It switches to the actual restricted role for permission tests and rolls fixtures back. CI runs this after the Phase 2.1 probe. Rehearse downgrade to 0001_foundation only on disposable clusters because that downgrade removes identity tables.
 
 For restoring the pre-2.2 role export, initialize the recovery cluster with hunter_local as the original bootstrap administrator. Skip only its duplicate CREATE ROLE statement in the restore stream. Apply the remaining role definitions and memberships before pg_restore --create. The export intentionally excludes password hashes.
+
+## 0003_registration
+
+The API can execute app.register_candidate(text,text,text,uuid). PUBLIC cannot. The function runs as the non-login, non-BYPASSRLS owner with forced RLS, a fixed search path and narrow INSERT policies. It generates the candidate UUID internally, sets a transaction-local actor and restores the previous context before returning. Role, account state and verification fields are not inputs. The database unique constraint arbitrates concurrent registrations. The operation returns no user information.
+
+The API validates inputs, bounds hashing and handles origin and rate checks before invoking the function. Database credentials are privileged relative to public API callers. Keep them private. A downgrade removes only the registration function and its three policies. Rehearse it on an isolated database only.

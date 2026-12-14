@@ -25,15 +25,17 @@ jobs:
           npm test
       - name: Exercise Compose stack
         run: |
+          export POSTGRES_DB=hunter_registration_test
           export POSTGRES_PASSWORD=$(openssl rand -hex 32)
           export APP_DB_PASSWORD=$(openssl rand -hex 32)
           export MIGRATOR_DB_PASSWORD=$(openssl rand -hex 32)
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           trap 'docker compose down -v' EXIT
           docker compose up --build --wait --wait-timeout 120
-          docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d hunter < infrastructure/postgres/verify.sql
-          docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d hunter < tests/identity.sql
+          docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
+          docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
           docker compose run --rm --no-deps migrate alembic check
+          docker compose run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           curl -fsS http://localhost:8000/live
           curl -fsS http://localhost:8000/health
           curl -fsS http://localhost:3000/ | grep 'All systems operational' >/dev/null
