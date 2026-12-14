@@ -15,11 +15,11 @@ Docker Desktop on WSL 2 built the application images and started all four servic
 
 ## Start locally
 
-Use Docker Desktop in Linux container mode with WSL 2 and Docker Compose. Run the following in PowerShell. Only the first environment setup requires Python 3.13 on the host.
+Use Docker Desktop in Linux container mode with WSL 2 and Docker Compose. Run the following in PowerShell. Use Python 3.13 to append missing environment keys without replacing existing values.
 
 ```powershell
 Set-Location P:\ai-internship-hunter
-if (-not (Test-Path .env)) { python scripts/init-env.py }
+python scripts/init-env.py
 docker compose up --build -d --wait
 docker compose ps
 Invoke-RestMethod http://127.0.0.1:8000/live
@@ -37,11 +37,11 @@ Only the web and API ports bind to host loopback. The data stores stay on the Co
 PostgreSQL reported two initialization warnings.
 
 * **No usable system locales were found.** The database used UTF8 with `en_US.utf8` collation and character classification. Queries passed, but language-specific sorting was not tested. Before production, provision the required locales and verify sorting and case conversion with representative names.
-* **Trust authentication for local connections.** Clients with access to the database container's Unix socket or loopback can connect without a password. Other containers use SCRAM-SHA-256. Before production, restrict socket access, remove broad trust rules, enforce authenticated connections and separate the least-privilege application role from migration and administrator roles.
+* **Trust authentication for local connections.** Phase 2.1 replaced local trust with restricted peer recovery and SCRAM. See [database operations](database/MIGRATIONS.md).
 
-## Next milestone
+## Phase 2.1
 
-Phase 2 — Authentication and User Profiles is planned. It will introduce migrations, registration, login, session management, profile editing and authorization tests.
+Bootstrap provisions roles and schemas. Alembic upgrades to the foundation revision before the restricted API starts. Both one-shot jobs should exit zero. No account tables or login features exist yet.
 
 ## Development checks
 
@@ -59,7 +59,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-For native execution use separate terminals. Supply the four variables from .env.example in the API process environment. The native API defaults to localhost ports 5432 and 6379. Override POSTGRES_HOST, POSTGRES_PORT, REDIS_HOST and REDIS_PORT as needed. Compose keeps these ports private.
+For native execution use separate terminals. Supply POSTGRES_DB, POSTGRES_USER set to hunter_app, POSTGRES_PASSWORD sourced only from APP_DB_PASSWORD, and REDIS_PASSWORD. Never load the whole Compose .env into the API. The native API defaults to localhost ports 5432 and 6379. Override POSTGRES_HOST, POSTGRES_PORT, REDIS_HOST and REDIS_PORT as needed. Compose keeps these ports private.
 
 * From the root run `.venv/Scripts/python -m uvicorn services.api.main:app --reload`.
 * From apps/web run `npm.cmd run dev`. API_ORIGIN defaults to http://127.0.0.1:8000.

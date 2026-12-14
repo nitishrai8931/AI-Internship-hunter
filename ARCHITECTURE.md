@@ -15,4 +15,4 @@ Compose starts the API after the data stores pass their checks. The web service 
 
 ## Boundaries for later phases
 
-Keep business logic in the Python modular monolith. Introduce Alembic migrations and separate database roles before storing accounts. Reserve agents/ for domain workflows and workers/ for independent Celery processes. Future external actions require durable idempotency records, permission checks and an approval default. Do not automatically retry uncertain submissions. No queues, AI providers or storage buckets are required today.
+Keep business logic in the Python modular monolith. Bootstrap provisions roles and schemas. Alembic uses hunter_migrator with transaction-scoped hunter_owner access. The API starts as hunter_app after migration success. Reserve agents/ for domain workflows and workers/ for independent Celery processes. Future external actions require durable idempotency records, permission checks and an approval default. Do not automatically retry uncertain submissions. No queues, AI providers or storage buckets are required today.

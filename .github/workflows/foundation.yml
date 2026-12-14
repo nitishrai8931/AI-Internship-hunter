@@ -16,7 +16,7 @@ jobs:
           node-version: '24'
       - run: |
           python -m pip install -r services/api/dev.txt
-          ruff check services tests
+          ruff check services tests scripts infrastructure/postgres
           python -m pytest -q
       - working-directory: apps/web
         run: |
@@ -26,9 +26,13 @@ jobs:
       - name: Exercise Compose stack
         run: |
           export POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          export APP_DB_PASSWORD=$(openssl rand -hex 32)
+          export MIGRATOR_DB_PASSWORD=$(openssl rand -hex 32)
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           trap 'docker compose down -v' EXIT
           docker compose up --build --wait --wait-timeout 120
+          docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d hunter < infrastructure/postgres/verify.sql
+          docker compose run --rm --no-deps migrate alembic check
           curl -fsS http://localhost:8000/live
           curl -fsS http://localhost:8000/health
           curl -fsS http://localhost:3000/ | grep 'All systems operational' >/dev/null

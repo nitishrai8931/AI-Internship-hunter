@@ -4,7 +4,7 @@ This foundation is intended for local development only. Keep it off public netwo
 
 * Keep .env out of source control and shared folders. Use generated development credentials and a secret manager for later deployment. Avoid sharing full Compose configuration output.
 * Only the web and API ports bind to host loopback. Keep API_ORIGIN under operator control. The status page never displays exception messages.
-* The local Compose database uses the PostgreSQL initialization account. Create a restricted runtime role and a separate migration owner before adding user data.
+* The API uses hunter_app. Only bootstrap receives both privileged and runtime database credentials. Protect Docker access. See [database operations](database/MIGRATIONS.md) for role boundaries and peer recovery.
 * Do not rely on local volumes for backups. Test restoration before storing valuable data.
 * Report issues privately to the maintainer using a private security advisory when available. Include affected versions and sanitized reproduction steps. Exclude credentials, resumes and raw logs.
 

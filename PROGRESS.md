@@ -43,3 +43,11 @@ Hosted CI, interactive browser checks and persistence across container recreatio
 ### Next milestone — Phase 2, Authentication and User Profiles
 
 Planned work includes Alembic migrations, database roles, registration, login, secure sessions, profile editing and authorization tests for user isolation. Phase 2 has not started.
+
+## 2026-12-14 - Phase 2.1 database foundation
+
+Branched from the synchronized Phase 1 commit. Verified the logical dump by restoring into a temporary PostgreSQL 17 cluster and comparing the zero-table baseline. Preserved the original cluster and named volume. Replaced local trust with mapped peer administration and SCRAM. Tested peer access and authenticated SQL health checks.
+
+Provisioned a non-login owner, restricted migrator and runtime login. Alembic reached 0001_foundation, a repeat upgrade succeeded and alembic check found no drift. Only migration metadata was added. Restricted login failed table creation, alteration, deletion, role and database creation and owner escalation in rehearsal. RLS concealed the test row. The live SQL probe rolled back. Seven backend tests and Ruff passed. All four long-running services passed health checks without a frontend rebuild.
+
+See [database operations](database/MIGRATIONS.md). Identity tables and authentication are deferred. Keep the unrelated untracked application out of staging.
