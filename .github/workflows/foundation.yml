@@ -32,6 +32,7 @@ jobs:
           trap 'docker compose down -v' EXIT
           docker compose up --build --wait --wait-timeout 120
           docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d hunter < infrastructure/postgres/verify.sql
+          docker compose exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d hunter < tests/identity.sql
           docker compose run --rm --no-deps migrate alembic check
           curl -fsS http://localhost:8000/live
           curl -fsS http://localhost:8000/health

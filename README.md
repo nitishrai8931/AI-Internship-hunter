@@ -39,9 +39,9 @@ PostgreSQL reported two initialization warnings.
 * **No usable system locales were found.** The database used UTF8 with `en_US.utf8` collation and character classification. Queries passed, but language-specific sorting was not tested. Before production, provision the required locales and verify sorting and case conversion with representative names.
 * **Trust authentication for local connections.** Phase 2.1 replaced local trust with restricted peer recovery and SCRAM. See [database operations](database/MIGRATIONS.md).
 
-## Phase 2.1
+## Phase 2.2
 
-Bootstrap provisions roles and schemas. Alembic upgrades to the foundation revision before the restricted API starts. Both one-shot jobs should exit zero. No account tables or login features exist yet.
+Bootstrap provisions roles and schemas. Alembic upgrades to the foundation revision before the restricted API starts. Both one-shot jobs should exit zero. Revision 0002_identity adds four empty identity tables and access policies. Registration, authentication and profile endpoints remain unimplemented.
 
 ## Development checks
 

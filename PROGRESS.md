@@ -51,3 +51,11 @@ Branched from the synchronized Phase 1 commit. Verified the logical dump by rest
 Provisioned a non-login owner, restricted migrator and runtime login. Alembic reached 0001_foundation, a repeat upgrade succeeded and alembic check found no drift. Only migration metadata was added. Restricted login failed table creation, alteration, deletion, role and database creation and owner escalation in rehearsal. RLS concealed the test row. The live SQL probe rolled back. Seven backend tests and Ruff passed. All four long-running services passed health checks without a frontend rebuild.
 
 See [database operations](database/MIGRATIONS.md). Identity tables and authentication are deferred. Keep the unrelated untracked application out of staging.
+
+## 2026-12-14 - Phase 2.2 identity schema
+
+Committed Phase 2.1 locally as ddfbf72. Verified the pre-2.2 backup by restoring the roles and database with a matching bootstrap administrator. The initial restore using a different bootstrap administrator failed grantor validation. See database/MIGRATIONS.md for the successful procedure.
+
+On an isolated PostgreSQL 17 cluster, upgrade, downgrade, re-upgrade and drift checks passed. Synthetic identity fixtures verified case-insensitive uniqueness, all three foreign keys, deletion behavior, session lifetime, restricted columns, append-only audit permissions and transaction-scoped isolation. Added the probe to CI. Hosted execution remains unverified.
+
+Applied 0002_identity on the unchanged cluster. All four tables are empty, owned by hunter_owner and force row security. No Alembic drift. All seven backend regression tests passed before and after upgrade. Ruff passed, all four services healthy. No account workflows or frontend changes. Phase 2.2 remains uncommitted.

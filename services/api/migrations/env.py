@@ -1,8 +1,8 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from services.api.base import Base
 from services.api.config import MigrationSettings
+from services.api.models import Base
 
 
 def include_name(name, kind, parents):
