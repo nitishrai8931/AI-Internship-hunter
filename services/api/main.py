@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .database import cache, engine
 from .extract_api import router as extract_router
+from .match_api import router as match_router
 from .profiles import router as profiles_router
 from .registration import router
 from .resumes import router as resumes_router
@@ -16,6 +17,7 @@ app.include_router(router)
 app.include_router(profiles_router)
 app.include_router(resumes_router)
 app.include_router(extract_router)
+app.include_router(match_router)
 app.include_router(sessions_router)
 app.include_router(verification_router)
 

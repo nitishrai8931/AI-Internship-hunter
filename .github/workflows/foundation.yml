@@ -80,6 +80,7 @@ jobs:
           "${parses[@]}" --profile resume-parse run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-parses_resume_private:/private/resumes:ro bootstrap python /checks/parse_stack.py
           "${resumes[@]}" run --rm --no-deps -e TEST_CLAMAV=1 -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-resumes_resume_private:/private/resumes:ro bootstrap python /checks/resume_stack.py
           "${extracts[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/extraction_stack.py
+          "${extracts[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/match_stack.py
           "${extracts[@]}" --profile resume-extract up --build -d --no-deps resume-extract-worker
           "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py
           "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py
