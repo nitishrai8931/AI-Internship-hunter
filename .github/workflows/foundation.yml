@@ -37,16 +37,19 @@ jobs:
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           registration=(docker compose -p hunter-ci-registration -f compose.yaml -f tests/compose.sessions.yaml)
           verification=(docker compose -p hunter-ci-verification -f compose.yaml -f tests/compose.sessions.yaml)
+          profiles=(docker compose -p hunter-ci-profiles -f compose.yaml -f tests/compose.sessions.yaml)
           sessions=(docker compose -p hunter-ci-sessions -f compose.yaml -f tests/compose.sessions.yaml)
           cleanup() {
             "${registration[@]}" down
             "${sessions[@]}" down
             "${verification[@]}" down
+            "${profiles[@]}" down
           }
           trap cleanup EXIT
           "${registration[@]}" up --build -d --wait --wait-timeout 120 api web
           "${verification[@]}" up --build -d --wait --wait-timeout 120 api
           "${sessions[@]}" up --build -d --wait --wait-timeout 120 api
+          "${profiles[@]}" up --build -d --wait --wait-timeout 120 api
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
           "${registration[@]}" run --rm --no-deps -e INTEGRATION=1 -e HOME=/tmp -v "$PWD/tests:/app/tests:ro" api sh -ec 'python -m pip install --disable-pip-version-check --no-cache-dir -q --target /tmp/deps pytest==9.2.0 httpx==0.29.0 && PYTHONPATH=/tmp/deps python -B -m pytest -p no:cacheprovider --tb=short -q'
@@ -54,6 +57,7 @@ jobs:
           "${sessions[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           "${sessions[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/session_stack.py
+          "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py
           "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py
           "${registration[@]}" exec -T api python -c "import urllib.request as u; u.urlopen('http://localhost:8000/live'); u.urlopen('http://localhost:8000/health')"
           curl -fsS http://localhost:3000/ | grep 'All systems operational' >/dev/null
