@@ -182,3 +182,15 @@ The verified working backup was restored and upgraded with synthetic accounts, s
 Local verification passed 95 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, dependency and scoped secret checks. Real ClamAV, private parsing, cross-user RLS, lease recovery and sandbox configuration checks passed in isolation. The hosted [Foundation run](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52164884869) passed for implementation cc1e94013ef60d18749440da2babeabf82b9fee6. Hosted logs had zero credential-signature matches. Node 20 action deprecation warnings remain.
 
 The next proposed milestone is [Phase 3.3](docs/PHASE_3_3_PLAN.md). No extraction, matching or frontend implementation has started.
+
+## Phase 3.3 — evidence-grounded resume extraction
+
+Implemented deterministic, local extraction for technical skills, education, work experience, internships, certifications and projects. Each claim points to an exact source-block span and preserves page, paragraph and table references. Missing categories and uncertain categories are explicit. Drafts require review and never update the user's profile automatically.
+
+Revision 0009_resume_extraction adds versioned jobs, private drafts, claims and evidence with forced RLS and composite ownership constraints. The separate hunter_extract role uses only claim and finish functions. Workers use 120-second leases, at most three attempts and atomic publication. Only completed clean parses are eligible. The extraction worker is opt-in through the resume-extract Compose profile.
+
+A checksum-verified logical backup was restored and a populated synthetic upgrade rehearsed before the working migration. Baseline counts were unchanged at 0009. Existing volumes and recovery databases were preserved. API, web, PostgreSQL and Redis were healthy; the extraction worker started.
+
+Local verification passed 101 backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated extraction integration and scoped secret checks. Python and npm dependency audits reported no known vulnerabilities. Synthetic fixtures cover exact spans, unsupported claims, instruction-like text, cross-user access, concurrent claims, lease recovery, retry exhaustion and retention. Deterministic extraction has limited heading and skill coverage and needs human review.
+
+Hosted [Foundation run 52168810415](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52168810415) passed for implementation ce49472877025e514c94d116d1c8a6af5f205ff0. Hosted extraction integration passed, and the scoped log scan found zero credential signatures. The hosted backend summaries were 98 passed and 3 skipped in one stack, and 101 passed in the integration-enabled stack. Node 20 action deprecation warnings remain. Phase 3.4 is planned only.

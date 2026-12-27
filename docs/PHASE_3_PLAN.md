@@ -61,3 +61,7 @@ The next proposed milestone is [Phase 3.2 bounded parsing](PHASE_3_2_PLAN.md). S
 Bounded PDF and DOCX parsing is implemented at 0008_resume_parsing. A restricted worker verifies hashes and submits clean files to a network-disabled sandbox. Private, source-referenced text blocks and durable lease recovery are in place. The API exposes status only. See SECURITY.md for isolation and retention limitations.
 
 The next proposed milestone is [Phase 3.3 durable extraction orchestration](PHASE_3_3_PLAN.md). Structured evidence extraction and candidate drafts remain subject to approval. Matching and improvements follow later.
+
+## Phase 3.3 checkpoint
+
+Local deterministic extraction and private review drafts are implemented at 0009_resume_extraction. Exact source spans and ownership are validated before publication. The API exposes GET /api/v1/resumes/{id}/extraction and GET /api/v1/resumes/{id}/draft. No draft is applied automatically. See [Phase 3.4 plan](PHASE_3_4_PLAN.md) for the next proposed milestone. Matching and improvement suggestions remain unimplemented.

@@ -75,3 +75,11 @@ Before upgrading, initialize the new SCAN_DB_PASSWORD with scripts/init-env.py, 
 Adds versioned parse jobs and private text blocks with composite ownership foreign keys, forced RLS, uniqueness and bounded content. The API can read owner-scoped status columns only. The separate hunter_parse role executes claim and finish functions without direct text or account access. Jobs use 120-second leases and at most three attempts. The worker expires completed and partial blocks after 30 days.
 
 Initialize PARSE_DB_PASSWORD with scripts/init-env.py before bootstrap. Back up and verify restoration in isolation, then rehearse a populated upgrade and compare counts. This migration is forward-only. Preserve existing volumes and recovery databases. Verify Alembic consistency after upgrade.
+
+## 0009_resume_extraction
+
+Adds versioned extraction jobs, candidate drafts, claims and evidence with forced RLS and composite ownership references. The hunter_extract role can only execute the claim and finish functions. The finish function validates source spans and publishes all results in one transaction. A text-block deletion trigger removes derived drafts and invalidates leases.
+
+Run scripts/init-env.py to generate the independent EXTRACT_DB_PASSWORD before bootstrap. Back up and verify restoration in an isolated database, rehearse a populated upgrade, compare counts and run alembic check. This revision is forward-only. For recovery, preserve the working database and restore a verified backup to a separate database before coordinated service rollback. Never remove existing volumes or recovery databases.
+
+Enable extraction with docker compose --profile resume-extract up -d --build resume-extract-worker. Clean scanning and parsing must also be enabled for new uploads to progress. The worker consumes completed parses from PostgreSQL and does not access document storage.
