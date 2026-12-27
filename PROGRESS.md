@@ -115,3 +115,14 @@ Commit 719513b1223ea1334aadb31a8aef30787228c3f7 was pushed to codex/phase-2-auth
 The working database is at 0005_auth_hardening. API, web, PostgreSQL and Redis were healthy. The preserved recovery database remains disabled. Main remains at fbe04ddfdbae150dbde7cd14cb9aeee81d05eba1.
 
 The proposed [Phase 2.5 plan](docs/PHASE_2_5_PLAN.md) covers account activation and verification. Production infrastructure and broader security operations remain separately scheduled. Implementation awaits approval.
+
+
+## Phase 2.5 — local implementation
+
+Created the dedicated codex/phase-2.5-email-verification branch from the verified Phase 2.4 checkpoint. Added pending-account verification, resend and confirmation endpoints, single-use token digests, encrypted delivery outbox and a restricted local capture worker. Existing active accounts remain compatible. Real delivery and frontend UI are not enabled.
+
+Verified backup restoration and a populated isolated migration with active, pending, suspended and disabled accounts. Applied 0006_email_verification locally. Baseline counts remained unchanged and forced RLS is enabled on the new tables. The existing recovery database and volumes were preserved.
+
+47 backend tests and 2 frontend tests passed. Isolated registration, sessions, verification, concurrent redemption, expiry, resend limits, local capture, retry and permission checks passed. Ruff, ESLint, TypeScript, Alembic consistency and workflow syntax checks passed. Dependency audits reported no known vulnerabilities after updating the new cryptography dependency. Scoped secret scans found no matches. All four local services are healthy.
+
+Hosted Phase 2.5 CI has not run. Production HTTPS, trusted proxy configuration, provider approval and idempotency, key rotation, retention and distributed abuse mitigation remain outstanding. No real emails were sent. No commit, push or production deployment was performed. Await approval before committing.

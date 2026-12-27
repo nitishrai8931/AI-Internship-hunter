@@ -165,3 +165,44 @@ class SecurityEvent(Base):
     details: Mapped[dict] = column(
         "metadata", JSONB, server_default=text("'{}'::jsonb")
     )
+
+
+class EmailVerification(Base):
+    __tablename__ = "email_verifications"
+    __table_args__ = (
+        Check("octet_length(token_digest)=32", name="digest"),
+        Check("expires_at > created_at", name="expiry"),
+        Check("consumed_at IS NULL OR revoked_at IS NULL", name="single_use"),
+        Index("ix_email_verifications_user_id", "user_id"),
+        {"schema": "app"},
+    )
+    id: Mapped[UUID] = column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = column(ForeignKey("app.users.id", ondelete="CASCADE"))
+    token_digest: Mapped[bytes] = column(LargeBinary, unique=True, deferred=True)
+    created_at: Mapped[datetime] = column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = column(DateTime(timezone=True))
+    consumed_at: Mapped[datetime | None] = column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = column(DateTime(timezone=True))
+
+
+class EmailOutbox(Base):
+    __tablename__ = "email_outbox"
+    __table_args__ = (
+        Check("attempts BETWEEN 0 AND 5", name="attempts"),
+        Check("expires_at > created_at", name="expiry"),
+        Check("payload IS NOT NULL OR delivered_at IS NOT NULL OR discarded_at IS NOT NULL", name="payload"),
+        Index("ix_email_outbox_ready", "next_attempt_at",
+              postgresql_where=text("delivered_at IS NULL AND discarded_at IS NULL")),
+        {"schema": "app"},
+    )
+    id: Mapped[UUID] = column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    verification_id: Mapped[UUID] = column(ForeignKey("app.email_verifications.id", ondelete="CASCADE"), unique=True)
+    payload: Mapped[bytes | None] = column(LargeBinary, deferred=True)
+    created_at: Mapped[datetime] = column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime] = column(DateTime(timezone=True), server_default=func.now())
+    attempts: Mapped[int] = column(server_default=text("0"))
+    lease_id: Mapped[UUID | None] = column(Uuid)
+    lease_until: Mapped[datetime | None] = column(DateTime(timezone=True))
+    delivered_at: Mapped[datetime | None] = column(DateTime(timezone=True))
+    discarded_at: Mapped[datetime | None] = column(DateTime(timezone=True))

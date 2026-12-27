@@ -23,3 +23,10 @@ Before enabling external actions, require explicit permissions, approved sources
 Keep the database connection private. The login pool is trusted to verify passwords using argon2-cffi before requesting session issuance or rehash. Its narrowly scoped functions can retrieve an individual verifier and issue sessions. Protect the separate credential, disable sensitive parameter logging and use TLS in production. Never expose either runtime credential to clients.
 
 Require APP_ENV=production, AUTH_ORIGIN set to one exact HTTPS origin, and a TLS terminator before moving beyond loopback. Never log request bodies, cookies, CSRF headers, SQL parameters or verification material. On logout failure, retry after recovery. Closing the browser alone does not guarantee server-side revocation.
+
+
+## Phase 2.5 verification and delivery
+
+Verification tokens use 256 bits of randomness, expire after one hour and are consumed atomically. Verification records contain only digests. The outbox holds authenticated encrypted envelopes using a separate secret. The API does not receive the mailer database credential. The mailer can only claim and finish messages through restricted functions.
+
+Never log verification tokens, delivery payloads or request bodies. Keep local captures private. Configure a secret manager, key rotation and recovery for encrypted queued messages before enabling a real provider. Real email delivery is not implemented or enabled. Set retention and deletion policies for verification records, audit events and outbox metadata before production. Retry and lease limits bound delivery attempts. Provider idempotency and operational abuse controls require review before launch.

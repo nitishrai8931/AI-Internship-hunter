@@ -29,18 +29,23 @@ jobs:
           set -euo pipefail
           export POSTGRES_DB=hunter_registration_test
           export POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          export MAILER_DB_PASSWORD=$(openssl rand -hex 32)
+          export VERIFICATION_OUTBOX_PASSWORD=$(openssl rand -hex 32)
           export AUTH_DB_PASSWORD=$(openssl rand -hex 32)
           export APP_DB_PASSWORD=$(openssl rand -hex 32)
           export MIGRATOR_DB_PASSWORD=$(openssl rand -hex 32)
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           registration=(docker compose -p hunter-ci-registration -f compose.yaml -f tests/compose.sessions.yaml)
+          verification=(docker compose -p hunter-ci-verification -f compose.yaml -f tests/compose.sessions.yaml)
           sessions=(docker compose -p hunter-ci-sessions -f compose.yaml -f tests/compose.sessions.yaml)
           cleanup() {
             "${registration[@]}" down
             "${sessions[@]}" down
+            "${verification[@]}" down
           }
           trap cleanup EXIT
           "${registration[@]}" up --build -d --wait --wait-timeout 120 api web
+          "${verification[@]}" up --build -d --wait --wait-timeout 120 api
           "${sessions[@]}" up --build -d --wait --wait-timeout 120 api
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
@@ -49,5 +54,6 @@ jobs:
           "${sessions[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           "${sessions[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/session_stack.py
+          "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py
           "${registration[@]}" exec -T api python -c "import urllib.request as u; u.urlopen('http://localhost:8000/live'); u.urlopen('http://localhost:8000/health')"
           curl -fsS http://localhost:3000/ | grep 'All systems operational' >/dev/null

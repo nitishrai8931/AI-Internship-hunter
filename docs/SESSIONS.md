@@ -1,6 +1,6 @@
 # Phase 2.4 session contract
 
-The API is browser-first and same-origin. Registration creates a pending user and does not issue a session. Only active accounts can sign in. There is no activation or email delivery endpoint. Use the isolated tests below for a successful login without touching development accounts.
+The API is browser-first and same-origin. Registration creates a pending user and does not issue a session. Only active accounts can sign in. Phase 2.5 adds email verification and a local-only delivery outbox. Use the isolated tests below for a successful login without touching development accounts.
 
 ## Requests
 
@@ -37,3 +37,12 @@ docker compose @stack down
 ```
 
 This project is disposable. Stopping its database discards its test fixtures. The default Compose project and named volume are separate. The session fixture runner uses administrative credentials only to prepare synthetic account states and inspect outcomes. HTTP calls use the restricted API.
+
+
+## Email verification
+
+POST /api/v1/auth/verification/resend accepts JSON with email. It returns the same 202 response for unknown, active and restricted accounts. POST /api/v1/auth/verification/confirm accepts a token in JSON and returns 200 once or a generic 400 for invalid, expired or revoked tokens. Both require an allowed Origin and X-Auth-CSRF: 1. Redis limits requests by socket IP and limits resend attempts by normalized address. Storage or limiter failure returns 503.
+
+Registration creates a pending account and queues encrypted delivery in the same transaction. Tokens are random, expire after one hour and are stored as SHA-256 digests in verification records. Resending invalidates previous tokens. Only pending accounts can be activated. Suspension and disabling revoke outstanding tokens. Existing active accounts keep their status and can continue to sign in.
+
+Use a fresh disposable stack for tests/verification_stack.py. The optional mail profile runs only the local encrypted capture transport. It does not send email. Run docker compose --profile mail run --rm mailer to process up to 100 queued messages into the ignored .venv/local-mail directory. Keep that directory private. Capture files contain encrypted envelopes. Use the isolated integration test for end-to-end confirmation without writing tokens to logs. A future real provider must implement idempotency using the outbox message ID.

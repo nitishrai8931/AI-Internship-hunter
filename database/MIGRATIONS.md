@@ -52,3 +52,10 @@ No new tables. Scoped owner policies and three fixed-search-path functions allow
 ## 0005_auth_hardening
 
 Run scripts/init-env.py to populate the independent AUTH_DB_PASSWORD. Before upgrading an existing stack, verify a backup by restore. Coordinate bootstrap, migration and API replacement because the old proof functions are removed. The trigger also runs for already restricted accounts during upgrade. This revision is forward-only. For recovery restore the verified backup into a separate cluster and invalidate restored sessions before serving traffic.
+
+
+## 0006_email_verification
+
+Run scripts/init-env.py to generate independent MAILER_DB_PASSWORD and VERIFICATION_OUTBOX_PASSWORD values when missing. Bootstrap provisions hunter_mailer without elevated privileges. The migration adds forced-RLS verification and outbox tables, narrowly scoped functions and a restriction trigger. Existing account states and sessions are unchanged.
+
+This is a forward-only migration. Back up and rehearse restoration before applying it. A rollback requires stopping incompatible services and restoring a verified backup into a separate database while preserving the migrated database. Do not drop existing volumes or recovery databases. Rotate the outbox key only with a plan to drain or re-encrypt outstanding envelopes.

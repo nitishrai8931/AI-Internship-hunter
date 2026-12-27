@@ -21,6 +21,7 @@ from starlette.requests import ClientDisconnect
 
 from .config import session_settings
 from .database import cache, engine
+from .delivery import envelope
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Registration"])
 log = logging.getLogger(__name__)
@@ -130,12 +131,15 @@ def submit(raw, key):
         slots.release()
     try:
         with engine().begin() as conn:
+            token_digest, payload = envelope(data.email)
             conn.execute(
-                text("SELECT app.register_candidate(:email, :digest, :name, :key)"),
+                text("SELECT app.register_with_verification(:email, :digest, :name, :key, :token, :payload)"),
                 {
                     "email": data.email,
                     "digest": digest,
                     "name": data.full_name,
+                    "token": token_digest,
+                    "payload": payload,
                     "key": key,
                 },
             )

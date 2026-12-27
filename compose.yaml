@@ -36,6 +36,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-hunter}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/init-env.py}
+      MAILER_DB_PASSWORD: ${MAILER_DB_PASSWORD:?Run scripts/init-env.py}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Run scripts/init-env.py}
       MIGRATOR_DB_PASSWORD: ${MIGRATOR_DB_PASSWORD:?Run scripts/init-env.py}
     depends_on:
@@ -58,6 +59,7 @@ services:
       AUTH_ORIGIN: ${AUTH_ORIGIN:-}
       SESSION_IDLE_SECONDS: ${SESSION_IDLE_SECONDS:-43200}
       SESSION_LIFETIME_SECONDS: ${SESSION_LIFETIME_SECONDS:-604800}
+      VERIFICATION_OUTBOX_PASSWORD: ${VERIFICATION_OUTBOX_PASSWORD:?Run scripts/init-env.py}
       POSTGRES_USER: hunter_app
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Run scripts/init-env.py}
       POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/init-env.py}
@@ -74,6 +76,20 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+  mailer:
+    profiles: ["mail"]
+    build: ./services/api
+    command: ["python", "-m", "services.api.mailer", "--local-directory", "/capture"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-hunter}
+      POSTGRES_USER: hunter_mailer
+      POSTGRES_PASSWORD: ${MAILER_DB_PASSWORD:?Run scripts/init-env.py}
+      VERIFICATION_OUTBOX_PASSWORD: ${VERIFICATION_OUTBOX_PASSWORD:?Run scripts/init-env.py}
+    volumes:
+      - ./.venv/local-mail:/capture
+    depends_on:
+      migrate: {condition: service_completed_successfully}
   web:
     build: ./apps/web
     environment:

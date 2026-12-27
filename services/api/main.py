@@ -6,10 +6,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from .database import cache, engine
 from .registration import router
 from .sessions import router as sessions_router
+from .verification import router as verification_router
 
 app = FastAPI(title="AI Internship Hunter", version="0.1.0")
 app.include_router(router)
 app.include_router(sessions_router)
+app.include_router(verification_router)
 
 
 def postgres_ready():

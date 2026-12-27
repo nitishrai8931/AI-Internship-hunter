@@ -116,8 +116,8 @@ def check():
         ).fetchone() == (False, False)
         app.execute("SELECT set_config('hunter.user_id',%s,true)", (str(uid),))
         app.execute(
-            "SELECT app.register_candidate(%s,%s,'Fixture',gen_random_uuid())",
-            (email, digest),
+            "SELECT app.register_with_verification(%s,%s,'Fixture',gen_random_uuid(),%s,%s)",
+            (email, digest, secrets.token_bytes(32), secrets.token_bytes(64)),
         )
         assert app.execute("SELECT current_setting('hunter.user_id')").fetchone() == (
             str(uid),

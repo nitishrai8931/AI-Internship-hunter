@@ -15,6 +15,7 @@ services:
   bootstrap:
     environment:
       POSTGRES_DB: hunter_registration_test
+      VERIFICATION_OUTBOX_PASSWORD: ${VERIFICATION_OUTBOX_PASSWORD:?Run scripts/init-env.py}
   migrate:
     environment:
       POSTGRES_DB: hunter_registration_test
@@ -25,3 +26,6 @@ services:
       APP_ENV: local
       SESSION_IDLE_SECONDS: 43200
       SESSION_LIFETIME_SECONDS: 604800
+  mailer:
+    environment:
+      POSTGRES_DB: hunter_registration_test
