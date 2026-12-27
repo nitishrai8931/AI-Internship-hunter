@@ -46,3 +46,9 @@ POST /api/v1/auth/verification/resend accepts JSON with email. It returns the sa
 Registration creates a pending account and queues encrypted delivery in the same transaction. Tokens are random, expire after one hour and are stored as SHA-256 digests in verification records. Resending invalidates previous tokens. Only pending accounts can be activated. Suspension and disabling revoke outstanding tokens. Existing active accounts keep their status and can continue to sign in.
 
 Use a fresh disposable stack for tests/verification_stack.py. The optional mail profile runs only the local encrypted capture transport. It does not send email. Run docker compose --profile mail run --rm mailer to process up to 100 queued messages into the ignored .venv/local-mail directory. Keep that directory private. Capture files contain encrypted envelopes. Use the isolated integration test for end-to-end confirmation without writing tokens to logs. A future real provider must implement idempotency using the outbox message ID.
+
+## Profile management
+
+GET /api/v1/profile returns the current active user's profile. PATCH /api/v1/profile accepts a JSON object containing only permitted profile fields. Supply the session cookie, the allowed Origin and X-Auth-CSRF using the X-CSRF-Token returned by login or GET /api/v1/auth/me. Omitted fields remain unchanged. Null clears optional fields. Full name cannot be null. Unknown fields, invalid values and oversized bodies are rejected without echoing input. An expired or revoked session returns 401 and a failed CSRF check returns 403.
+
+Permitted fields are full_name, headline, bio, location, country_code, timezone, experience_level, preferred_work_mode, linkedin_url, github_url and portfolio_url. URLs must use HTTPS. Concurrent partial updates preserve disjoint fields. Concurrent writes to the same field use the last committed write. Profile responses are not cached.

@@ -6,7 +6,7 @@ Build the resume upload, document parsing, structured extraction, candidate prof
 
 ## Dependencies and boundaries
 
-Phase 1 provides the modular monolith, PostgreSQL, Redis, Compose and health checks. Phase 2 provides authenticated sessions, transaction-local identity, RLS and account verification. Complete the outstanding profile management contract before relying on profile updates. Preserve existing account and profile data. No external model, storage or email service is assumed to be approved.
+Phase 1 provides the modular monolith, PostgreSQL, Redis, Compose and health checks. Phase 2 provides authenticated sessions, transaction-local identity, RLS and account verification. The Phase 2.6 profile management contract is complete. Preserve existing account and profile data. No external model, storage or email service is assumed to be approved.
 
 ## Backend design
 
@@ -45,3 +45,7 @@ An authenticated user can upload supported documents, inspect processing status 
 ## Estimated complexity
 
 High overall. Storage security and document parsing carry substantial operational risk. Worker reliability and evidence-grounded extraction require dedicated integration tests. Matching and suggestions can build incrementally on the validated extraction contract. Estimate delivery time after choosing storage and any approved model provider.
+
+## First milestone
+
+See [Phase 3.1 secure resume intake](PHASE_3_1_PLAN.md) for the proposed upload, storage, ownership, security and acceptance plan. Implementation requires approval.

@@ -136,3 +136,13 @@ The working database is at 0006_email_verification. All four local services are 
 GitHub warned that checkout v4, setup-python v5 and setup-node v4 declare Node 20. GitHub runs them on Node 24. The latest official release manifests checked were checkout v7.0.1, setup-python v7.1.0 and setup-node v7.2.0, all using node24. Plan a separate maintenance change to review release notes, pin verified release SHAs, check runner compatibility and rerun hosted CI. Do not opt back into Node 20. See [GitHub guidance](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/).
 
 Operational security requirements are recorded in SECURITY.md. The proposed [Phase 3 plan](docs/PHASE_3_PLAN.md) follows the resume intelligence roadmap. Complete the profile management gap and obtain approval before beginning Phase 3.
+
+## Phase 2.6 — secure profile management and Phase 2 closure
+
+Implementation d7f1e5b31fa0806b9f1de53600cc69a01abf9f16 adds authenticated profile retrieval and partial updates. The API validates an explicit field allowlist, enforces CSRF and origin checks on updates, uses transaction-local identity and existing RLS, and records sanitized audit events. Ownership, account status, roles and credentials cannot be updated through this API. Concurrent disjoint patches preserve each other's fields. Updates to the same field use the last committed write.
+
+The existing profile table and column-level grants already support these operations. No migration was required. The working database remains at 0006_email_verification. All four local services were healthy. No frontend changes or real emails were made.
+
+Local verification passed 68 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated registration/session/verification/profile suites, and scoped secret and dependency checks. Backend dependency audit found no known vulnerabilities and npm audit reported zero. [Foundation run 52155198653](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52155198653) passed for the implementation commit. Node 20 action deprecation warnings remain.
+
+The original Phase 2 requirements for registration, login, profile management, secure sessions, migrations and authorization are implemented and verified for local development. Production HTTPS, trusted ingress, real email delivery approval, operational retention, key rotation and distributed abuse controls remain outstanding. Dedicated security scanning and action runtime upgrades remain maintenance work. Phase 3 implementation has not started. See the [Phase 3 plan](docs/PHASE_3_PLAN.md) and [Phase 3.1 intake plan](docs/PHASE_3_1_PLAN.md).

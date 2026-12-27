@@ -42,3 +42,7 @@ Terminate HTTPS at a trusted boundary, require TLS to data stores, set productio
 The current token lifetime is one hour. Delivered or discarded outbox payloads are cleared by the delivery workflow. Expired queued payloads are cleared when the worker next claims work. Establish a scheduled cleanup job before production so an idle worker cannot leave expired ciphertext indefinitely. Proposed retention periods for verification metadata, audit events and backups must be approved by the data owner. Enforce deletion on a documented schedule and test restore and deletion together.
 
 The local API currently ignores forwarding headers. A production proxy deployment needs an explicit allowlist of proxy addresses and a reviewed Uvicorn configuration, with network rules blocking direct access. Never trust arbitrary forwarded headers. Test spoofed headers, client IP attribution and secure cookie behavior through the real ingress.
+
+## Phase 2.6 profile boundary
+
+Profile reads and writes require a valid active session. Updates require the configured origin and session-bound CSRF header. Only the documented profile fields are accepted. Column grants exclude ownership and account fields, and forced RLS restricts rows to the transaction-local actor. Values are bound parameters. Audit records contain fixed event names and reason codes, never profile values. Profile responses use no-store caching. Keep profile bodies and URLs out of access and error logs.

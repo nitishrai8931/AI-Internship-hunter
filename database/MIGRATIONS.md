@@ -59,3 +59,7 @@ Run scripts/init-env.py to populate the independent AUTH_DB_PASSWORD. Before upg
 Run scripts/init-env.py to generate independent MAILER_DB_PASSWORD and VERIFICATION_OUTBOX_PASSWORD values when missing. Bootstrap provisions hunter_mailer without elevated privileges. The migration adds forced-RLS verification and outbox tables, narrowly scoped functions and a restriction trigger. Existing account states and sessions are unchanged.
 
 This is a forward-only migration. Back up and rehearse restoration before applying it. A rollback requires stopping incompatible services and restoring a verified backup into a separate database while preserving the migrated database. Do not drop existing volumes or recovery databases. Rotate the outbox key only with a plan to drain or re-encrypt outstanding envelopes.
+
+## Phase 2.6 profile management
+
+No migration was required. Revision 0006_email_verification retains the existing forced RLS policy on app.user_profiles and hunter_app column-level UPDATE grants for permitted profile fields and updated_at. Ownership is not writable. The isolated profile integration suite verifies runtime grants and cross-user isolation.
