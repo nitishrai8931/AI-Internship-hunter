@@ -55,3 +55,9 @@ See [Phase 3.1 secure resume intake](PHASE_3_1_PLAN.md) for the proposed upload,
 Secure intake is implemented at 0007_resume_intake. The API accepts multipart file uploads and exposes owner-only metadata. The private local adapter, validation subprocess, restricted ClamAV worker and dry-run orphan reconciliation support quarantine and safe recovery. See SECURITY.md and database/MIGRATIONS.md for operational requirements. The optional scanner must be enabled for files to become clean.
 
 The next proposed milestone is [Phase 3.2 bounded parsing](PHASE_3_2_PLAN.md). Structured AI extraction, profile drafts and matching remain later work.
+
+## Phase 3.2 checkpoint
+
+Bounded PDF and DOCX parsing is implemented at 0008_resume_parsing. A restricted worker verifies hashes and submits clean files to a network-disabled sandbox. Private, source-referenced text blocks and durable lease recovery are in place. The API exposes status only. See SECURITY.md for isolation and retention limitations.
+
+The next proposed milestone is [Phase 3.3 durable extraction orchestration](PHASE_3_3_PLAN.md). Structured evidence extraction and candidate drafts remain subject to approval. Matching and improvements follow later.

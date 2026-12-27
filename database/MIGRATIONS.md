@@ -69,3 +69,9 @@ No migration was required. Revision 0006_email_verification retains the existing
 Adds app.resumes and app.resume_versions with composite ownership references, unique per-user content hashes, private object keys, size and status constraints, and scan indexes. Both tables enforce forced RLS. The API can read only permitted metadata and execute the quota-checked creation function. The separate hunter_scan role can claim and finish leased jobs and check whether an object is referenced. It cannot read account tables or directly update intake rows.
 
 Before upgrading, initialize the new SCAN_DB_PASSWORD with scripts/init-env.py, back up the database and verify restoration in isolation. Rehearse a populated upgrade and compare baseline counts. The migration is forward-only. Recover from a verified backup using the documented isolated recovery procedure. Do not delete the existing volume or recovery databases.
+
+## 0008_resume_parsing
+
+Adds versioned parse jobs and private text blocks with composite ownership foreign keys, forced RLS, uniqueness and bounded content. The API can read owner-scoped status columns only. The separate hunter_parse role executes claim and finish functions without direct text or account access. Jobs use 120-second leases and at most three attempts. The worker expires completed and partial blocks after 30 days.
+
+Initialize PARSE_DB_PASSWORD with scripts/init-env.py before bootstrap. Back up and verify restoration in isolation, then rehearse a populated upgrade and compare counts. This migration is forward-only. Preserve existing volumes and recovery databases. Verify Alembic consistency after upgrade.

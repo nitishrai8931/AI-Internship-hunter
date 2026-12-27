@@ -161,7 +161,7 @@ The isolated real ClamAV test passed clean and harmless antivirus-test-signature
 
 Verification passed 85 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated authentication/profile/upload suites and dependency audits. All four existing local services were healthy. Scoped staged secret and artifact checks passed.
 
-Phase 3.2 remains unimplemented. The [parsing plan](docs/PHASE_3_2_PLAN.md) covers bounded text extraction and source references. Production storage encryption, scanner signature operations, retention, quotas and deployment isolation require operational review before public use.
+At the Phase 3.1 checkpoint, Phase 3.2 remained unimplemented. The [parsing plan](docs/PHASE_3_2_PLAN.md) covers bounded text extraction and source references. Production storage encryption, scanner signature operations, retention, quotas and deployment isolation require operational review before public use.
 
 ## Phase 3.1 — hosted verification
 
@@ -170,3 +170,15 @@ Implementation b657e0fbc5b5471f3cf5cf7c3bf8775a185abc98 and documentation bcac6f
 [Foundation run 52161303382](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52161303382) passed backend and frontend checks, isolated migrations, upload and ownership integration, real ClamAV clean and test-signature detection, dependency audits and secret checks. Hosted logs had no matching credential signatures. Node 20 action deprecation warnings remain.
 
 The working database remains at 0007_resume_intake and the four existing services are healthy. Scanning is opt-in locally and unscanned uploads remain quarantined. Phase 3.2 is ready for a separately approved implementation. Production parser isolation, retention, signature operations and private storage deployment still require review.
+
+## Phase 3.2 — secure resume parsing
+
+Implemented clean-only PDF and DOCX parsing with page, paragraph and table references. Private text blocks are linked to versioned parse jobs. The API exposes sanitized parse status only. PDF layout fidelity and OCR are outside this milestone.
+
+A restricted worker claims durable jobs with leases, verifies SHA-256 and retries transient failures up to three times. A credential-free, network-disabled container runs bounded parser subprocesses. Completed and partial text expires after 30 days when the worker runs. The shared exchange and local storage require further production isolation and encryption review.
+
+The verified working backup was restored and upgraded with synthetic accounts, sessions and resumes before applying 0008_resume_parsing locally. Baseline counts were preserved. Alembic consistency passed and all four existing services remained healthy.
+
+Local verification passed 95 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, dependency and scoped secret checks. Real ClamAV, private parsing, cross-user RLS, lease recovery and sandbox configuration checks passed in isolation. The hosted [Foundation run](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52164884869) passed for implementation cc1e94013ef60d18749440da2babeabf82b9fee6. Hosted logs had zero credential-signature matches. Node 20 action deprecation warnings remain.
+
+The next proposed milestone is [Phase 3.3](docs/PHASE_3_3_PLAN.md). No extraction, matching or frontend implementation has started.

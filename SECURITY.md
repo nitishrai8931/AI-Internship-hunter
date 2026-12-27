@@ -56,3 +56,11 @@ The private volume is outside the web root. Server-generated UUID keys are immut
 Enable local scanning with `docker compose --profile resume-scan up -d --build resume-scanner`. ClamAV needs network access to update signatures. Without the worker, uploads remain quarantined. The image is digest-pinned; review and update it and its signatures regularly.
 
 Known failed uploads remove their newly created unreferenced object. Uncertain database outcomes preserve the object. `docker compose --profile resume-maintenance run --rm --no-deps resume-maintenance` performs a dry run against objects older than 24 hours. Review the result and a verified backup before explicitly adding `--apply`. Referenced objects and recent files are skipped. Do not expose the maintenance credential or volume. Plan coordinated retention, deletion and backup policies before production.
+
+## Phase 3.2 parsing boundary
+
+Only clean versions are eligible for parsing. The worker verifies object integrity and uses restricted database functions. Text blocks are forced-RLS protected and are not readable by the API or directly by the worker. The API returns processing status without extracted text or storage keys.
+
+The parser sandbox has no network, a read-only root filesystem, dropped capabilities, no database credentials, a 512 MiB container memory limit and a PID limit of 32. Child processes have CPU, address-space, output and file limits and a 20-second timeout. Text is bounded to 200,000 characters and 2,000 blocks. The private exchange is shared between the worker and sandbox. Treat this shared filesystem and parser process isolation as a development boundary pending a per-job production threat review.
+
+Enable local processing with docker compose --profile resume-scan --profile resume-parse up -d --build resume-scanner resume-parse-worker. Without the worker, clean documents remain pending. The worker expires derived blocks after 30 days during polling; monitor its availability and enforce retention independently in production. Protect and back up private volumes, including the exchange, and establish encryption, deletion and access policies before public use. Never log document text or allow document instructions to invoke tools.
