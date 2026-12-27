@@ -9,6 +9,7 @@ from psycopg import sql
 def bootstrap():
     env = os.environ
     secrets = {
+        "hunter_scan": env["SCAN_DB_PASSWORD"],
         "hunter_mailer": env["MAILER_DB_PASSWORD"],
         "hunter_auth": env["AUTH_DB_PASSWORD"],
         "hunter_app": env["APP_DB_PASSWORD"],
@@ -52,13 +53,13 @@ def bootstrap():
         execute("GRANT hunter_owner TO hunter_migrator WITH INHERIT FALSE, SET TRUE")
         if execute(
             "SELECT 1 FROM pg_auth_members WHERE member IN "
-            "('hunter_mailer'::regrole,'hunter_auth'::regrole,'hunter_app'::regrole,'hunter_owner'::regrole,'hunter_migrator'::regrole) "
+            "('hunter_scan'::regrole,'hunter_mailer'::regrole,'hunter_auth'::regrole,'hunter_app'::regrole,'hunter_owner'::regrole,'hunter_migrator'::regrole) "
             "AND NOT (member='hunter_migrator'::regrole AND roleid='hunter_owner'::regrole)"
         ).fetchone():
             raise RuntimeError("Unexpected role membership")
         database = sql.Identifier(db)
         execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(database))
-        execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO hunter_app, hunter_auth, hunter_mailer, hunter_migrator")
+        execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO hunter_app, hunter_auth, hunter_mailer, hunter_scan, hunter_migrator")
                 .format(database))
         execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         for name in ("app", "audit", "migrations"):

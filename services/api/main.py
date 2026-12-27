@@ -6,12 +6,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from .database import cache, engine
 from .profiles import router as profiles_router
 from .registration import router
+from .resumes import router as resumes_router
 from .sessions import router as sessions_router
 from .verification import router as verification_router
 
 app = FastAPI(title="AI Internship Hunter", version="0.1.0")
 app.include_router(router)
 app.include_router(profiles_router)
+app.include_router(resumes_router)
 app.include_router(sessions_router)
 app.include_router(verification_router)
 

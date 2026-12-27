@@ -36,6 +36,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-hunter}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/init-env.py}
+      SCAN_DB_PASSWORD: ${SCAN_DB_PASSWORD:?Run scripts/init-env.py}
       MAILER_DB_PASSWORD: ${MAILER_DB_PASSWORD:?Run scripts/init-env.py}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Run scripts/init-env.py}
       MIGRATOR_DB_PASSWORD: ${MIGRATOR_DB_PASSWORD:?Run scripts/init-env.py}
@@ -66,6 +67,8 @@ services:
       POSTGRES_HOST: postgres
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    volumes:
+      - resume_private:/private/resumes
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -76,6 +79,39 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+  resume-scanner:
+    profiles: ["resume-scan"]
+    build: ./services/api
+    command: ["python", "-m", "services.api.resume_worker"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-hunter}
+      POSTGRES_PASSWORD: ${SCAN_DB_PASSWORD:?Run scripts/init-env.py}
+      RESUME_SCANNER_HOST: clamav
+    volumes:
+      - resume_private:/private/resumes:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      clamav: {condition: service_healthy}
+  resume-maintenance:
+    profiles: ["resume-maintenance"]
+    build: ./services/api
+    command: ["python", "-m", "services.api.resume_reconcile"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-hunter}
+      POSTGRES_PASSWORD: ${SCAN_DB_PASSWORD:?Run scripts/init-env.py}
+    volumes:
+      - resume_private:/private/resumes
+  clamav:
+    profiles: ["resume-scan"]
+    image: clamav/clamav:1.4@sha256:e52e6f2993b54546561fc1f574e5ceba98c05f1b09fc74471f54297cabb3f89b
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
   mailer:
     profiles: ["mail"]
     build: ./services/api
@@ -103,4 +139,5 @@ services:
       timeout: 5s
       retries: 10
 volumes:
+  resume_private:
   pgdata: {}

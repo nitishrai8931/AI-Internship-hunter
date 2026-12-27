@@ -33,10 +33,12 @@ jobs:
           export VERIFICATION_OUTBOX_PASSWORD=$(openssl rand -hex 32)
           export AUTH_DB_PASSWORD=$(openssl rand -hex 32)
           export APP_DB_PASSWORD=$(openssl rand -hex 32)
+          export SCAN_DB_PASSWORD=$(openssl rand -hex 32)
           export MIGRATOR_DB_PASSWORD=$(openssl rand -hex 32)
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           registration=(docker compose -p hunter-ci-registration -f compose.yaml -f tests/compose.sessions.yaml)
           verification=(docker compose -p hunter-ci-verification -f compose.yaml -f tests/compose.sessions.yaml)
+          resumes=(docker compose -p hunter-ci-resumes -f compose.yaml -f tests/compose.sessions.yaml)
           profiles=(docker compose -p hunter-ci-profiles -f compose.yaml -f tests/compose.sessions.yaml)
           sessions=(docker compose -p hunter-ci-sessions -f compose.yaml -f tests/compose.sessions.yaml)
           cleanup() {
@@ -44,11 +46,13 @@ jobs:
             "${sessions[@]}" down
             "${verification[@]}" down
             "${profiles[@]}" down
+            "${resumes[@]}" down
           }
           trap cleanup EXIT
           "${registration[@]}" up --build -d --wait --wait-timeout 120 api web
           "${verification[@]}" up --build -d --wait --wait-timeout 120 api
           "${sessions[@]}" up --build -d --wait --wait-timeout 120 api
+          "${resumes[@]}" up --build -d --wait --wait-timeout 120 api
           "${profiles[@]}" up --build -d --wait --wait-timeout 120 api
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
@@ -57,6 +61,7 @@ jobs:
           "${sessions[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           "${sessions[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/session_stack.py
+          "${resumes[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-resumes_resume_private:/private/resumes:ro bootstrap python /checks/resume_stack.py
           "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py
           "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py
           "${registration[@]}" exec -T api python -c "import urllib.request as u; u.urlopen('http://localhost:8000/live'); u.urlopen('http://localhost:8000/health')"
