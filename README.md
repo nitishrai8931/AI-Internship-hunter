@@ -15,11 +15,11 @@ Docker Desktop on WSL 2 built the application images and started all four servic
 
 ## Start locally
 
-Use Docker Desktop in Linux container mode with WSL 2 and Docker Compose. Run the following in PowerShell. Only the first environment setup requires Python 3.13 on the host.
+Use Docker Desktop in Linux container mode with WSL 2 and Docker Compose. Run the following in PowerShell. Use Python 3.13 to append missing environment keys without replacing existing values.
 
 ```powershell
 Set-Location P:\ai-internship-hunter
-if (-not (Test-Path .env)) { python scripts/init-env.py }
+python scripts/init-env.py
 docker compose up --build -d --wait
 docker compose ps
 Invoke-RestMethod http://127.0.0.1:8000/live
@@ -37,11 +37,15 @@ Only the web and API ports bind to host loopback. The data stores stay on the Co
 PostgreSQL reported two initialization warnings.
 
 * **No usable system locales were found.** The database used UTF8 with `en_US.utf8` collation and character classification. Queries passed, but language-specific sorting was not tested. Before production, provision the required locales and verify sorting and case conversion with representative names.
-* **Trust authentication for local connections.** Clients with access to the database container's Unix socket or loopback can connect without a password. Other containers use SCRAM-SHA-256. Before production, restrict socket access, remove broad trust rules, enforce authenticated connections and separate the least-privilege application role from migration and administrator roles.
+* **Trust authentication for local connections.** Phase 2.1 replaced local trust with restricted peer recovery and SCRAM. See [database operations](database/MIGRATIONS.md).
 
-## Next milestone
+## Phase 2.4
 
-Phase 2 — Authentication and User Profiles is planned. It will introduce migrations, registration, login, session management, profile editing and authorization tests.
+Bootstrap provisions roles and schemas. Alembic upgrades to the foundation revision before the restricted API starts. Both one-shot jobs should exit zero. Revision 0003_registration adds a restricted database operation for POST /api/v1/auth/register. Revision 0004_sessions adds restricted operations for POST /api/v1/auth/login, GET /api/v1/auth/me and POST /api/v1/auth/logout. Only active accounts can log in. New registrations remain pending. Account activation, email delivery and authentication pages are not provided. See the [session contract and isolated test guide](docs/SESSIONS.md).
+
+Use the same-origin local API documentation at http://127.0.0.1:8000/docs. Send JSON with email, full_name and password (15–128 Unicode characters), and set X-Registration-CSRF to 1. Browsers supply Origin automatically. The API accepts exact HTTP localhost or 127.0.0.1 origins on ports 3000 and 8000. Cross-origin browser clients require an explicit future integration. Do not enable permissive CORS.
+
+New and duplicate registrations both return HTTP 202 with the same message. Accounts start pending with the user role. An accepted request does not confirm ownership or availability of an email address. Invalid input returns 422, forbidden origin or missing custom header 403, non-JSON input 415 and bodies over 8192 bytes 413. Five requests per client IP are admitted per rolling 15 minutes after the origin/header check. HTTP 429 includes Retry-After. Redis failure, database failure or exhausted hashing capacity returns 503. See SECURITY.md for deployment boundaries.
 
 ## Development checks
 
@@ -59,9 +63,9 @@ npm.cmd test
 npm.cmd run build
 ```
 
-For native execution use separate terminals. Supply the four variables from .env.example in the API process environment. The native API defaults to localhost ports 5432 and 6379. Override POSTGRES_HOST, POSTGRES_PORT, REDIS_HOST and REDIS_PORT as needed. Compose keeps these ports private.
+For native execution use separate terminals. Supply POSTGRES_DB, POSTGRES_USER set to hunter_app, POSTGRES_PASSWORD sourced only from APP_DB_PASSWORD, and REDIS_PASSWORD. Never load the whole Compose .env into the API. The native API defaults to localhost ports 5432 and 6379. Override POSTGRES_HOST, POSTGRES_PORT, REDIS_HOST and REDIS_PORT as needed. Compose keeps these ports private.
 
-* From the root run `.venv/Scripts/python -m uvicorn services.api.main:app --reload`.
+* From the root run `.venv/Scripts/python -m uvicorn services.api.main:app --no-proxy-headers --no-access-log --reload`.
 * From apps/web run `npm.cmd run dev`. API_ORIGIN defaults to http://127.0.0.1:8000.
 * In the configured API shell set `$env:INTEGRATION='1'` and repeat pytest to include live SQL and Redis checks.
 

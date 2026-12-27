@@ -1,0 +1,39 @@
+# Always select a dedicated test project with -p. No published ports or persistent storage.
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: hunter_registration_test
+    volumes: !override
+      - ./infrastructure/postgres/pg_hba.conf:/etc/hunter/pg_hba.conf:ro
+      - ./infrastructure/postgres/pg_ident.conf:/etc/hunter/pg_ident.conf:ro
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+  redis:
+    volumes:
+      - type: tmpfs
+        target: /data
+  bootstrap:
+    environment:
+      POSTGRES_DB: hunter_registration_test
+      VERIFICATION_OUTBOX_PASSWORD: ${VERIFICATION_OUTBOX_PASSWORD:?Run scripts/init-env.py}
+  migrate:
+    environment:
+      POSTGRES_DB: hunter_registration_test
+  api:
+    ports: !reset []
+    environment:
+      POSTGRES_DB: hunter_registration_test
+      APP_ENV: local
+      SESSION_IDLE_SECONDS: 43200
+      SESSION_LIFETIME_SECONDS: 604800
+  mailer:
+    environment:
+      POSTGRES_DB: hunter_registration_test
+
+  resume-parse-worker:
+    environment:
+      POSTGRES_DB: hunter_registration_test
+
+  resume-extract-worker:
+    environment:
+      POSTGRES_DB: hunter_registration_test
