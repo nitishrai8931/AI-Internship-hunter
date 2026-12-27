@@ -65,3 +65,11 @@ The next proposed milestone is [Phase 3.3 durable extraction orchestration](PHAS
 ## Phase 3.3 checkpoint
 
 Local deterministic extraction and private review drafts are implemented at 0009_resume_extraction. Exact source spans and ownership are validated before publication. The API exposes GET /api/v1/resumes/{id}/extraction and GET /api/v1/resumes/{id}/draft. No draft is applied automatically. See [Phase 3.4 plan](PHASE_3_4_PLAN.md) for the next proposed milestone. Matching and improvement suggestions remain unimplemented.
+
+## Phase 3.4 checkpoint
+
+Deterministic local matching and grounded suggestions are implemented at 0010_resume_matches. GET /api/v1/resumes/{id}/profile-draft returns the private review draft. POST /api/v1/resumes/{id}/matches accepts a bounded job_description. GET /api/v1/resumes/{id}/improvements requires the corresponding match_id.
+
+Weights are 40 for required skills, 15 for preferred skills, 15 for education, 15 for experience, 10 for projects and 5 for certifications. Each component measures the fraction of recognized requirements with supporting evidence. Components without recognized requirements are excluded and remaining weights are normalized. Requests with no recognized requirements are rejected. Uncertain evidence does not count as matched. This is evidence coverage, with no prediction of hiring decisions.
+
+The deterministic parser uses a fixed vocabulary and line-based headings. Experience and project matching relies on recognized skill mentions and does not verify duration or seniority. Unknown requirements and ambiguous evidence need review. Suggestions distinguish learning from existing evidence and never edit profiles. See [Phase 3.5 plan](PHASE_3_5_PLAN.md) for proposed further work.

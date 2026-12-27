@@ -194,3 +194,13 @@ A checksum-verified logical backup was restored and a populated synthetic upgrad
 Local verification passed 101 backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated extraction integration and scoped secret checks. Python and npm dependency audits reported no known vulnerabilities. Synthetic fixtures cover exact spans, unsupported claims, instruction-like text, cross-user access, concurrent claims, lease recovery, retry exhaustion and retention. Deterministic extraction has limited heading and skill coverage and needs human review.
 
 Hosted [Foundation run 52168810415](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52168810415) passed for implementation ce49472877025e514c94d116d1c8a6af5f205ff0. Hosted extraction integration passed, and the scoped log scan found zero credential signatures. The hosted backend summaries were 98 passed and 3 skipped in one stack, and 101 passed in the integration-enabled stack. Node 20 action deprecation warnings remain. Phase 3.4 is planned only.
+
+## Phase 3.4 — evidence-grounded matching
+
+Implemented deterministic, private resume matching and context-specific improvement suggestions. The protected profile-draft, matches and improvements endpoints reuse the verified extraction draft. Matching never changes a resume or user profile. Job descriptions are processed locally and are not stored. A normalized requirements fingerprint makes repeated submissions idempotent.
+
+Revision 0010_resume_matches adds immutable, owner-scoped match records with forced RLS and composite draft ownership. A verified backup was restored and a populated upgrade rehearsed before the working migration. Baseline counts were preserved. API, web, PostgreSQL and Redis remained healthy.
+
+Local verification passed 107 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, dependency and scoped secret scans. Isolated tests covered evidence, cross-owner references, CSRF, concurrent duplicates, rate limits and failure handling. An initial cached-result UUID deserialization failure was corrected and the integration suite rerun. Deterministic coverage is limited to recognized terms and requires review.
+
+Hosted [Foundation run 52176306979](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52176306979) passed for implementation 8d69de7f5f05335acd4dce32b9b71845e7b4f7de. Matching integration passed and the scoped hosted-log scan found no credential signatures. Node 20 action deprecation warnings remain. Phase 3.5 awaits approval.

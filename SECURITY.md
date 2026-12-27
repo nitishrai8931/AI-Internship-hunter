@@ -72,3 +72,11 @@ Only clean, completed parse results enter extraction. Document text is untrusted
 The hunter_extract role can execute only stage-specific claim and finish functions. The API receives owner-scoped read access to drafts and evidence, never direct access to raw text blocks. The explicit draft endpoint returns private excerpts to the authenticated owner with no-store caching. Do not log response bodies or document text. Leases and bounded attempts limit duplicate work and crash recovery. Parsed-block expiration also removes derived drafts and invalidates extraction leases.
 
 The local worker does not send documents to external services. Production requires independently scheduled retention enforcement, encrypted storage and backups, reviewed deletion and access policies, resource monitoring and alerting. The parser's existing shared exchange and local storage remain development boundaries.
+
+## Phase 3.4 — private matching
+
+Matching accepts bounded user-supplied JSON, requires an active session and enforces origin and CSRF checks on creation. Redis limits requests to 20 per user per 15 minutes and fails closed on outages. The service processes descriptions locally without executing instructions or transmitting data externally.
+
+Only recognized requirement labels, scores, suggestions and evidence references are stored. Match records are protected by forced RLS and cascade with their candidate draft. The API role cannot update or delete them. An advisory transaction lock serializes duplicate and quota checks. Each user may retain at most 100 matches. Review retention and deletion operations before production.
+
+A source span proves provenance and cannot establish a qualification's truth. Negated or in-progress evidence is treated conservatively as uncertain. Scores measure recognized evidence coverage and cannot predict hiring outcomes. Do not log descriptions, private drafts or response bodies.

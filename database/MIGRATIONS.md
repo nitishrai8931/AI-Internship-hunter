@@ -83,3 +83,9 @@ Adds versioned extraction jobs, candidate drafts, claims and evidence with force
 Run scripts/init-env.py to generate the independent EXTRACT_DB_PASSWORD before bootstrap. Back up and verify restoration in an isolated database, rehearse a populated upgrade, compare counts and run alembic check. This revision is forward-only. For recovery, preserve the working database and restore a verified backup to a separate database before coordinated service rollback. Never remove existing volumes or recovery databases.
 
 Enable extraction with docker compose --profile resume-extract up -d --build resume-extract-worker. Clean scanning and parsing must also be enabled for new uploads to progress. The worker consumes completed parses from PostgreSQL and does not access document storage.
+
+## 0010_resume_matches
+
+Adds private match results with a composite foreign key to the candidate draft, versioned input uniqueness, a bounded JSON result and forced RLS. The runtime may select and insert its own matches but cannot update or delete them. Raw job descriptions are not persisted. Draft deletion cascades to associated matches.
+
+This revision is forward-only. Verify a logical backup by restoring it in isolation, rehearse with populated data, compare counts and run alembic check before upgrading. Preserve existing volumes and recovery databases. Restore to a separate database for recovery.
