@@ -159,6 +159,14 @@ Revision 0007_resume_intake adds forced-RLS resume and version tables, restricte
 
 The isolated real ClamAV test passed clean and harmless antivirus-test-signature detection. The restricted scanner service started successfully. Scanner outages leave files quarantined; retries are bounded to three attempts. A dry-run orphan reconciliation tool is available for uncertain storage/database outcomes. The default local stack leaves scanning opt-in.
 
-Verification passed 85 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated authentication/profile/upload suites and dependency audits. All four existing local services were healthy. Scoped staged secret and artifact checks passed. Hosted CI is pending publication of this branch.
+Verification passed 85 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated authentication/profile/upload suites and dependency audits. All four existing local services were healthy. Scoped staged secret and artifact checks passed.
 
 Phase 3.2 remains unimplemented. The [parsing plan](docs/PHASE_3_2_PLAN.md) covers bounded text extraction and source references. Production storage encryption, scanner signature operations, retention, quotas and deployment isolation require operational review before public use.
+
+## Phase 3.1 — hosted verification
+
+Implementation b657e0fbc5b5471f3cf5cf7c3bf8775a185abc98 and documentation bcac6fbe1fe9a060e76bc91ec93f371b5a37d6cd are published on codex/phase-3.1-resume-upload. The first [Foundation run](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52160518860) passed. Follow-up 384e17ed92def7a3d1a7c12c15da966dac70f39b adds real hosted ClamAV verification, dependency audits, TypeScript and tracked-file secret checks.
+
+[Foundation run 52161303382](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52161303382) passed backend and frontend checks, isolated migrations, upload and ownership integration, real ClamAV clean and test-signature detection, dependency audits and secret checks. Hosted logs had no matching credential signatures. Node 20 action deprecation warnings remain.
+
+The working database remains at 0007_resume_intake and the four existing services are healthy. Scanning is opt-in locally and unscanned uploads remain quarantined. Phase 3.2 is ready for a separately approved implementation. Production parser isolation, retention, signature operations and private storage deployment still require review.
