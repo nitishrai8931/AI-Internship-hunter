@@ -38,11 +38,13 @@ jobs:
           export VERIFICATION_OUTBOX_PASSWORD=$(openssl rand -hex 32)
           export AUTH_DB_PASSWORD=$(openssl rand -hex 32)
           export APP_DB_PASSWORD=$(openssl rand -hex 32)
+          export PARSE_DB_PASSWORD=$(openssl rand -hex 32)
           export SCAN_DB_PASSWORD=$(openssl rand -hex 32)
           export MIGRATOR_DB_PASSWORD=$(openssl rand -hex 32)
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           registration=(docker compose -p hunter-ci-registration -f compose.yaml -f tests/compose.sessions.yaml)
           verification=(docker compose -p hunter-ci-verification -f compose.yaml -f tests/compose.sessions.yaml)
+          parses=(docker compose -p hunter-ci-parses -f compose.yaml -f tests/compose.sessions.yaml)
           resumes=(docker compose -p hunter-ci-resumes -f compose.yaml -f tests/compose.sessions.yaml)
           profiles=(docker compose -p hunter-ci-profiles -f compose.yaml -f tests/compose.sessions.yaml)
           sessions=(docker compose -p hunter-ci-sessions -f compose.yaml -f tests/compose.sessions.yaml)
@@ -52,6 +54,7 @@ jobs:
             "${verification[@]}" down
             "${profiles[@]}" down
             "${resumes[@]}" --profile resume-scan down
+            "${parses[@]}" --profile resume-scan --profile resume-parse down
           }
           trap cleanup EXIT
           "${registration[@]}" up --build -d --wait --wait-timeout 120 api web
@@ -59,6 +62,7 @@ jobs:
           "${sessions[@]}" up --build -d --wait --wait-timeout 120 api
           "${resumes[@]}" up --build -d --wait --wait-timeout 120 api
           "${resumes[@]}" --profile resume-scan up -d --wait --wait-timeout 600 clamav
+          "${parses[@]}" --profile resume-scan --profile resume-parse up --build -d --wait --wait-timeout 600 api resume-parse-worker clamav
           "${profiles[@]}" up --build -d --wait --wait-timeout 120 api
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
@@ -67,6 +71,9 @@ jobs:
           "${sessions[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           "${sessions[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/session_stack.py
+          sandbox_id=$("${parses[@]}" --profile resume-parse ps -q resume-parser-sandbox)
+          test "$(docker inspect --format '{{.HostConfig.NetworkMode}} {{.HostConfig.ReadonlyRootfs}}' "$sandbox_id")" = "none true"
+          "${parses[@]}" --profile resume-parse run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-parses_resume_private:/private/resumes:ro bootstrap python /checks/parse_stack.py
           "${resumes[@]}" run --rm --no-deps -e TEST_CLAMAV=1 -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-resumes_resume_private:/private/resumes:ro bootstrap python /checks/resume_stack.py
           "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py
           "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py

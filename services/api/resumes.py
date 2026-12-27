@@ -183,11 +183,14 @@ async def receive_upload(request, conn, actor):
 
 def metadata(row):
     return {"id": str(row.id), "status": row.status, "media_type": row.media_type,
-            "byte_size": row.byte_size, "created_at": row.created_at.isoformat()}
+            "byte_size": row.byte_size, "created_at": row.created_at.isoformat(),
+            "parse_status": row.parse_status}
 
 
-QUERY = """SELECT r.id,v.status,v.media_type,v.byte_size,r.created_at
+QUERY = """SELECT r.id,v.status,v.media_type,v.byte_size,r.created_at,
+    CASE WHEN v.status<>'clean' THEN 'not_ready' ELSE coalesce(j.status,'pending') END AS parse_status
     FROM app.resumes r JOIN app.resume_versions v ON v.resume_id=r.id AND v.user_id=r.user_id
+    LEFT JOIN app.resume_parse_jobs j ON j.version_id=v.id AND j.user_id=v.user_id AND j.parser_version='1'
     WHERE r.user_id=:actor"""
 
 

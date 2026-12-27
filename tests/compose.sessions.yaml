@@ -29,3 +29,7 @@ services:
   mailer:
     environment:
       POSTGRES_DB: hunter_registration_test
+
+  resume-parse-worker:
+    environment:
+      POSTGRES_DB: hunter_registration_test

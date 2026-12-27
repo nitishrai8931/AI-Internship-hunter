@@ -36,6 +36,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-hunter}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/init-env.py}
+      PARSE_DB_PASSWORD: ${PARSE_DB_PASSWORD:?Run scripts/init-env.py}
       SCAN_DB_PASSWORD: ${SCAN_DB_PASSWORD:?Run scripts/init-env.py}
       MAILER_DB_PASSWORD: ${MAILER_DB_PASSWORD:?Run scripts/init-env.py}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Run scripts/init-env.py}
@@ -79,6 +80,34 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+  resume-parser-sandbox:
+    profiles: ["resume-parse"]
+    build: ./services/api
+    command: ["python", "-B", "-m", "services.api.resume_sandbox"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 32
+    mem_limit: 512m
+    cpus: 1
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    volumes:
+      - parse_exchange:/private/parse
+  resume-parse-worker:
+    profiles: ["resume-parse"]
+    build: ./services/api
+    command: ["python", "-B", "-m", "services.api.parse_worker"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-hunter}
+      POSTGRES_PASSWORD: ${PARSE_DB_PASSWORD:?Run scripts/init-env.py}
+    volumes:
+      - resume_private:/private/resumes:ro
+      - parse_exchange:/private/parse
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      resume-parser-sandbox: {condition: service_started}
   resume-scanner:
     profiles: ["resume-scan"]
     build: ./services/api
@@ -139,5 +168,6 @@ services:
       timeout: 5s
       retries: 10
 volumes:
+  parse_exchange:
   resume_private:
   pgdata: {}

@@ -37,6 +37,7 @@ class ResumeVersion(Base):
     __table_args__ = (
         ForeignKeyConstraint(["resume_id", "user_id"], ["app.resumes.id", "app.resumes.user_id"],
                              ondelete="CASCADE"),
+        UniqueConstraint("id", "user_id", name="uq_resume_versions_id_user"),
         UniqueConstraint("object_key", name="uq_resume_versions_object_key"),
         UniqueConstraint("user_id", "sha256", name="uq_resume_versions_user_hash"),
         CheckConstraint("octet_length(sha256)=32", name="digest"),
