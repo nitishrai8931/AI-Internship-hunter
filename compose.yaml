@@ -36,6 +36,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-hunter}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/init-env.py}
+      EXTRACT_DB_PASSWORD: ${EXTRACT_DB_PASSWORD:?Run scripts/init-env.py}
       PARSE_DB_PASSWORD: ${PARSE_DB_PASSWORD:?Run scripts/init-env.py}
       SCAN_DB_PASSWORD: ${SCAN_DB_PASSWORD:?Run scripts/init-env.py}
       MAILER_DB_PASSWORD: ${MAILER_DB_PASSWORD:?Run scripts/init-env.py}
@@ -80,6 +81,19 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+  resume-extract-worker:
+    profiles: ["resume-extract"]
+    build: ./services/api
+    command: ["python", "-B", "-m", "services.api.extract_worker"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-hunter}
+      POSTGRES_PASSWORD: ${EXTRACT_DB_PASSWORD:?Run scripts/init-env.py}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
   resume-parser-sandbox:
     profiles: ["resume-parse"]
     build: ./services/api

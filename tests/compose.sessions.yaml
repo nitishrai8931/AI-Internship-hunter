@@ -33,3 +33,7 @@ services:
   resume-parse-worker:
     environment:
       POSTGRES_DB: hunter_registration_test
+
+  resume-extract-worker:
+    environment:
+      POSTGRES_DB: hunter_registration_test
