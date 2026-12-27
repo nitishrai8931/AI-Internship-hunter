@@ -107,3 +107,11 @@ Verification passed with 41 backend tests, 2 frontend tests, Ruff, ESLint, TypeS
 The existing logical backup checksum and restore were verified in isolation. The restored database upgraded successfully before the working database was re-migrated to 0005_auth_hardening. Users, profiles and sessions remained at zero. The live unauthorized endpoint check added one expected security audit event. The existing hunter_hold_0005 database remains preserved with connections disabled. All four local services are healthy. Health, OpenAPI, unauthorized access, runtime roles and Redis connectivity passed. Full registration and session lifecycle checks used disposable environments.
 
 Remaining production work includes HTTPS and trusted proxy configuration, account activation and email verification, audit retention and volume controls, timing and outage latency review, shared-IP and account lockout abuse mitigation, concurrent cookie replacement review, and dedicated security scanning workflows. The login role and transaction-local identity settings remain trusted application boundaries. Hosted CI and production deployment have not been verified. No commit, push, frontend source change or Phase 2.5 work was performed.
+
+## Phase 2.4 stable checkpoint
+
+Commit 719513b1223ea1334aadb31a8aef30787228c3f7 was pushed to codex/phase-2-authentication. Hosted [Foundation run 52143394918](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52143394918) completed successfully. The verify job passed backend and frontend checks and isolated Compose integration. GitHub reported Node.js 20 action runtime deprecation warnings for checkout, setup-python and setup-node.
+
+The working database is at 0005_auth_hardening. API, web, PostgreSQL and Redis were healthy. The preserved recovery database remains disabled. Main remains at fbe04ddfdbae150dbde7cd14cb9aeee81d05eba1.
+
+The proposed [Phase 2.5 plan](docs/PHASE_2_5_PLAN.md) covers account activation and verification. Production infrastructure and broader security operations remain separately scheduled. Implementation awaits approval.
