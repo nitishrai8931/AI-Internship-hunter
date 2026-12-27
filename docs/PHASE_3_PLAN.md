@@ -1,0 +1,47 @@
+# Phase 3 — Resume Intelligence
+
+## Objectives and scope
+
+Build the resume upload, document parsing, structured extraction, candidate profile generation, matching and improvement capabilities in the original roadmap. Accept PDF and DOCX files. Extract skills, education, experience, certifications and projects with evidence from the source document. Produce explainable compatibility scores and identify missing skills against a user-supplied job description. Suggest improvements without inventing qualifications. Job discovery and automated applications remain in later phases.
+
+## Dependencies and boundaries
+
+Phase 1 provides the modular monolith, PostgreSQL, Redis, Compose and health checks. Phase 2 provides authenticated sessions, transaction-local identity, RLS and account verification. Complete the outstanding profile management contract before relying on profile updates. Preserve existing account and profile data. No external model, storage or email service is assumed to be approved.
+
+## Backend design
+
+Keep request handling in services/api and domain logic in agents/resume and agents/matching. Proposed modules include services/api/resumes.py for protected endpoints, services/api/resume_service.py for orchestration, and workers/resume.py for background processing. Use a private object-storage interface with a local development adapter and a separately configured S3-compatible adapter when approved. Store document bytes outside the web root. Use Redis for bounded job dispatch and PostgreSQL for durable job state and idempotency. Evaluate Celery for the worker boundary when implementing it. Use typed Pydantic results and a replaceable structured-output model provider. Begin with deterministic test fixtures and require approval for any external processing.
+
+## Data and migrations
+
+Propose Alembic revision 0007_resume_intelligence with resumes, resume_versions, resume_parse_jobs, extracted_facts and resume_matches. Each user-owned record references its owner and relevant parent. Store opaque object keys, content digests, media type, byte size, status, timestamps and version identifiers. Store fact evidence with source page or paragraph references. Persist score components, missing skills and scoring version with each match. Add foreign keys, size and status constraints, unique idempotency keys and indexes for user queries and pending jobs. Use forced RLS, transaction-local identity and separate least-privilege worker grants. Rehearse backup restoration and populated upgrades in isolation.
+
+## Proposed API
+
+- POST /api/v1/resumes accepts a bounded multipart PDF or DOCX upload and returns a resume ID and processing status.
+- GET /api/v1/resumes and GET /api/v1/resumes/{id} return only the authenticated owner's metadata and structured results.
+- POST /api/v1/resumes/{id}/extract schedules an idempotent extraction or retry.
+- POST /api/v1/resumes/{id}/profile-draft creates an evidence-linked candidate profile draft for review. Do not overwrite the user's profile automatically.
+- POST /api/v1/resumes/{id}/matches accepts a user-supplied job description and returns an explainable score, evidence and missing skills.
+- GET /api/v1/resumes/{id}/improvements returns grounded suggestions. A proposed later POST /api/v1/resumes/{id}/versions can prepare a job-specific draft from supported facts. Preserve source evidence and require review before use. This does not submit applications.
+
+## Security requirements
+
+Validate content signatures and parser results, enforce size, page, archive expansion and processing time limits, and quarantine files pending appropriate malware checks. Reject unsupported or encrypted files safely. Treat document text and job descriptions as untrusted data. Never allow embedded instructions to control tools or override extraction rules. Restrict storage access and use short-lived authorized downloads if downloads are added. Require session authorization, CSRF protection for browser mutations, rate limits and cross-user isolation. Avoid logging documents, personal data or model prompts. Define retention and deletion for originals, derived text, versions and backups. Require explicit consent and provider approval before sending personal data externally.
+
+## Milestones and testing
+
+1. Establish storage and ownership contracts, migrations, upload validation and isolated RLS tests.
+2. Add bounded PDF and DOCX parsing with representative fixtures, malformed archives, timeouts and safe failure states.
+3. Add durable worker processing, retries and idempotency. Test duplicate delivery, crash recovery and partial writes.
+4. Add typed evidence-linked extraction and profile drafts. Test unsupported claims, prompt injection and provider failure.
+5. Add versioned matching and improvement suggestions. Test deterministic scoring, missing evidence, fairness of explanations and no fabricated experience.
+6. Run regression, permission, cross-user, resource exhaustion, dependency and secret checks. Rehearse restore and migration, then verify the approved local stack and hosted CI.
+
+## Acceptance criteria
+
+An authenticated user can upload supported documents, inspect processing status and retrieve only their own results. Extraction records retain verifiable source evidence. Matching explains its score and gaps using supplied job text. Suggestions do not assert unprovided qualifications. Invalid files and outages fail safely, retries do not duplicate results, and logs contain no document contents or secrets. Existing authentication and isolation tests pass. No external provider is used without approval.
+
+## Estimated complexity
+
+High overall. Storage security and document parsing carry substantial operational risk. Worker reliability and evidence-grounded extraction require dedicated integration tests. Matching and suggestions can build incrementally on the validated extraction contract. Estimate delivery time after choosing storage and any approved model provider.

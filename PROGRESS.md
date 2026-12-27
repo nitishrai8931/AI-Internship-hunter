@@ -126,3 +126,13 @@ Verified backup restoration and a populated isolated migration with active, pend
 47 backend tests and 2 frontend tests passed. Isolated registration, sessions, verification, concurrent redemption, expiry, resend limits, local capture, retry and permission checks passed. Ruff, ESLint, TypeScript, Alembic consistency and workflow syntax checks passed. Dependency audits reported no known vulnerabilities after updating the new cryptography dependency. Scoped secret scans found no matches. All four local services are healthy.
 
 Hosted Phase 2.5 CI has not run. Production HTTPS, trusted proxy configuration, provider approval and idempotency, key rotation, retention and distributed abuse mitigation remain outstanding. No real emails were sent. No commit, push or production deployment was performed. Await approval before committing.
+
+## Phase 2.5 hosted checkpoint and Phase 2 review
+
+Implementation commit 4bcce4489936a3a598101e590e711e789162bd29 was pushed to codex/phase-2.5-email-verification. [Foundation run 52152067663](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52152067663) succeeded. Backend, frontend, isolated database and integration checks passed. A scoped hosted-log scan found no matching credential, token, private-key or encrypted-payload signatures. Main remains at fbe04ddfdbae150dbde7cd14cb9aeee81d05eba1.
+
+The working database is at 0006_email_verification. All four local services are healthy and the recovery database remains preserved. Phase 2 registration, login, verification, sessions, models, migrations and authorization boundaries are implemented and tested. Profile creation and storage exist, but protected profile read/update management endpoints are still missing. Phase 2 is therefore not fully complete against AGENTS.md. Real email delivery also requires approved provider configuration.
+
+GitHub warned that checkout v4, setup-python v5 and setup-node v4 declare Node 20. GitHub runs them on Node 24. The latest official release manifests checked were checkout v7.0.1, setup-python v7.1.0 and setup-node v7.2.0, all using node24. Plan a separate maintenance change to review release notes, pin verified release SHAs, check runner compatibility and rerun hosted CI. Do not opt back into Node 20. See [GitHub guidance](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/).
+
+Operational security requirements are recorded in SECURITY.md. The proposed [Phase 3 plan](docs/PHASE_3_PLAN.md) follows the resume intelligence roadmap. Complete the profile management gap and obtain approval before beginning Phase 3.

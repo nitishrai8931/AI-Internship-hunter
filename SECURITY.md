@@ -30,3 +30,15 @@ Require APP_ENV=production, AUTH_ORIGIN set to one exact HTTPS origin, and a TLS
 Verification tokens use 256 bits of randomness, expire after one hour and are consumed atomically. Verification records contain only digests. The outbox holds authenticated encrypted envelopes using a separate secret. The API does not receive the mailer database credential. The mailer can only claim and finish messages through restricted functions.
 
 Never log verification tokens, delivery payloads or request bodies. Keep local captures private. Configure a secret manager, key rotation and recovery for encrypted queued messages before enabling a real provider. Real email delivery is not implemented or enabled. Set retention and deletion policies for verification records, audit events and outbox metadata before production. Retry and lease limits bound delivery attempts. Provider idempotency and operational abuse controls require review before launch.
+
+## Operational requirements before real email or production
+
+A real email provider requires explicit approval, a verified sending domain, restricted credentials, delivery idempotency keyed by outbox ID, bounded retries, bounce handling and redacted monitoring. Local capture is the only configured transport. Never send token-bearing links to logs or analytics. Review provider privacy and retention terms before enabling delivery.
+
+Rotate the outbox encryption key with a versioned key strategy or drain and re-encrypt outstanding envelopes before retiring the old key. Keep keys in a managed secret store and test recovery. Define retention and deletion periods for verification digests, encrypted payloads, audit events and backups with an accountable operator. Purge expired payloads and review access to retained metadata.
+
+Terminate HTTPS at a trusted boundary, require TLS to data stores, set production mode and one exact HTTPS origin. Trust forwarding headers only from explicitly configured proxy addresses and keep the API unreachable directly from untrusted networks. Validate client IP handling, secure cookies, origin checks and abuse limits through the actual proxy before launch.
+
+The current token lifetime is one hour. Delivered or discarded outbox payloads are cleared by the delivery workflow. Expired queued payloads are cleared when the worker next claims work. Establish a scheduled cleanup job before production so an idle worker cannot leave expired ciphertext indefinitely. Proposed retention periods for verification metadata, audit events and backups must be approved by the data owner. Enforce deletion on a documented schedule and test restore and deletion together.
+
+The local API currently ignores forwarding headers. A production proxy deployment needs an explicit allowlist of proxy addresses and a reviewed Uvicorn configuration, with network rules blocking direct access. Never trust arbitrary forwarded headers. Test spoofed headers, client IP attribution and secure cookie behavior through the real ingress.
