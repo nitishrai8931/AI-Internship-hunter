@@ -39,9 +39,9 @@ PostgreSQL reported two initialization warnings.
 * **No usable system locales were found.** The database used UTF8 with `en_US.utf8` collation and character classification. Queries passed, but language-specific sorting was not tested. Before production, provision the required locales and verify sorting and case conversion with representative names.
 * **Trust authentication for local connections.** Phase 2.1 replaced local trust with restricted peer recovery and SCRAM. See [database operations](database/MIGRATIONS.md).
 
-## Phase 2.3
+## Phase 2.4
 
-Bootstrap provisions roles and schemas. Alembic upgrades to the foundation revision before the restricted API starts. Both one-shot jobs should exit zero. Revision 0003_registration adds a restricted database operation for POST /api/v1/auth/register. There is no login, session creation, email delivery or registration UI.
+Bootstrap provisions roles and schemas. Alembic upgrades to the foundation revision before the restricted API starts. Both one-shot jobs should exit zero. Revision 0003_registration adds a restricted database operation for POST /api/v1/auth/register. Revision 0004_sessions adds restricted operations for POST /api/v1/auth/login, GET /api/v1/auth/me and POST /api/v1/auth/logout. Only active accounts can log in. New registrations remain pending. Account activation, email delivery and authentication pages are not provided. See the [session contract and isolated test guide](docs/SESSIONS.md).
 
 Use the same-origin local API documentation at http://127.0.0.1:8000/docs. Send JSON with email, full_name and password (15–128 Unicode characters), and set X-Registration-CSRF to 1. Browsers supply Origin automatically. The API accepts exact HTTP localhost or 127.0.0.1 origins on ports 3000 and 8000. Cross-origin browser clients require an explicit future integration. Do not enable permissive CORS.
 

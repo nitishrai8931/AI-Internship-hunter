@@ -67,3 +67,43 @@ Phase 2.2 was reviewed, scanned and committed locally as a97494b. The pre-2.3 ba
 POST /api/v1/auth/register enforces validation, bounded Argon2id, origin and custom-header CSRF checks, and an atomic Redis rolling window. Registration uses a restricted function with a generated transaction-local actor. Concurrent duplicates returned the same 202 and created one user and profile. A forced profile failure rolled back the user insert. The first Redis outage test timed out. After disabling retries and bounding the check, the real outage returned 503 in about three seconds and created no account. Scoped the earlier isolation probe to its own fixtures and verified it alongside registration records.
 
 All 23 backend tests, Ruff and pip check passed. The disposable stack verified limits, rollback, audit sanitization, forced RLS, digest verification and context restoration. Live health and OpenAPI checks passed. All four services healthy. Hosted CI not run. No login, session creation or frontend work. Phase 2.1 (ddfbf72), Phase 2.2 (a97494b) and Phase 2.3 are verified locally on codex/phase-2-authentication. Phase 1 remains on main. Phase 2.4 is pending approval.
+
+## 2026-12-15 - Phase 2.4 login and secure sessions
+
+Started from 61608a6 on codex/phase-2-authentication. Implemented login, logout and current-user endpoints, a transaction-scoped authentication dependency, active-account gating, shared bounded Argon2id work, sliding IP and normalized account limits, origin and CSRF checks, cookie rotation, session expiry and revocation, and sanitized audit events. New registrations still require separate activation. No account activation or UI work was added.
+
+Verified a logical backup by restore before applying 0004_sessions. Rehearsed upgrade, downgrade and upgrade in isolation. The same persistent cluster and volume remain in use. No drift, no test users, profiles or sessions, forced RLS on all four tables and hunter_app runtime verified. All four application containers healthy. Bootstrap and migration jobs exited zero.
+
+The first session run exposed a four-lane Argon2id compatibility issue. Both one- and four-lane profiles now pass. Removed an unnecessary database retry on login failure. Final isolated outage checks returned 503 for Redis login (3.03 s), PostgreSQL login (4.00 s) and PostgreSQL current-user lookup (8.02 s). Scoped log scan found no matching sensitive patterns.
+
+Final integration-enabled pytest 39 passed, 0 failed, 0 skipped. Ruff and pip check passed. Isolated registration, session lifecycle, security and SQL isolation probes passed. Frontend Vitest 2 passed, ESLint, TypeScript and production build passed. See docs/SESSIONS.md for the contract, test isolation and deployment limitations.
+
+The prior hosted Foundation workflow succeeded on Phase 2.3 with two conditional integration skips. Hosted CI has not run for these uncommitted changes. Retain the GitHub Actions runtime deprecation, unsupported ESLint 9, previously queued Cursor suite and missing dedicated vulnerability and secret scanning workflows for maintenance. Phase 2.5 has not started. Await approval for commit, push or further work.
+
+## Phase 2.4 security corrections
+
+HIGH-01 replaces the custom proof with bounded Argon2id verification and conditional rehash through a separate login role. HIGH-02 revokes outstanding sessions atomically on suspension or disablement. MEDIUM-03 limits transaction identity to successful validation.
+
+Isolated verification passed with 41 backend tests, registration and session suites, database privilege and isolation probes, Ruff and Alembic consistency. A populated upgrade from 0004_sessions to 0005_auth_hardening preserved the active session and revoked suspended and disabled sessions. The working database remains on 0004 pending a verified backup and coordinated local upgrade. No deployment or hosted verification.
+
+Remaining security work includes shared-IP throttling and account lockout abuse, concurrent cookie replacement semantics, denied-event volume and retention, timing and outage latency, and trusted proxy and HTTPS configuration. The login pool is a trusted boundary for verifier access and issuance. Transaction-local settings depend on trusted application SQL. Activation and email verification, hosted session coverage and dedicated security scans remain outstanding.
+
+## Controlled local upgrade and rollback
+
+A complete logical backup of 0004_sessions was restored and verified in a network-isolated PostgreSQL container. The backup, schema, role definitions without passwords, checksum and baseline counts are in the ignored .venv/backups/pre-0005-20261227-204019 directory. Treat the dump as sensitive.
+
+The local upgrade to 0005_auth_hardening succeeded and schema consistency passed. Baseline and post-upgrade counts were zero for users, profiles, sessions and events. All four services started healthy. The isolated backend suite passed 41 tests, and isolated RLS, permission, migration and session checks passed. Registration checks passed separately.
+
+A combined registration/session workflow rehearsal failed with HTTP 429 because both suites shared rate-limit counters. Following the rollback requirement, the API and web containers were stopped. The verified backup was restored as the working hunter database at 0004_sessions and its baseline counts were confirmed. The migrated database is retained as hunter_hold_0005 with connections disabled. No existing volume was deleted. The attempted shared-stack CI addition was reverted.
+
+Do not restart the API or run Compose migrations until the isolated workflow is corrected and the upgrade is approved again. The current application code expects 0005. Next steps are to run session checks on a separate disposable stack, finish lint, type, dependency and secret checks, and review the outstanding production security items above. No commit, push or production deployment was performed.
+
+## Phase 2.4 — isolated verification and local migration completed
+
+Registration and session checks now use separate Compose projects with independent Redis and tmpfs PostgreSQL storage. The Foundation workflow runs the suites in separate projects and includes the integration-enabled backend suite. Both suites passed separately and concurrently, including intentional rate-limit assertions. No limiter settings were weakened.
+
+Verification passed with 41 backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, pip check, database permission and RLS probes, Alembic consistency, and local workflow YAML and Bash syntax validation. Backend dependency audit reported no known vulnerabilities. npm audit reported zero vulnerabilities. Scoped secret-signature and configured-secret comparisons found no matches in Git candidates. Hosted workflow execution remains pending.
+
+The existing logical backup checksum and restore were verified in isolation. The restored database upgraded successfully before the working database was re-migrated to 0005_auth_hardening. Users, profiles and sessions remained at zero. The live unauthorized endpoint check added one expected security audit event. The existing hunter_hold_0005 database remains preserved with connections disabled. All four local services are healthy. Health, OpenAPI, unauthorized access, runtime roles and Redis connectivity passed. Full registration and session lifecycle checks used disposable environments.
+
+Remaining production work includes HTTPS and trusted proxy configuration, account activation and email verification, audit retention and volume controls, timing and outage latency review, shared-IP and account lockout abuse mitigation, concurrent cookie replacement review, and dedicated security scanning workflows. The login role and transaction-local identity settings remain trusted application boundaries. Hosted CI and production deployment have not been verified. No commit, push, frontend source change or Phase 2.5 work was performed.

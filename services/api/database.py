@@ -5,12 +5,20 @@ from redis.backoff import NoBackoff
 from redis.retry import Retry
 from sqlalchemy import create_engine
 
-from .config import CacheSettings, RuntimeSettings
+from .config import AuthSettings, CacheSettings, RuntimeSettings
 
 
 @lru_cache
 def engine():
-    url = RuntimeSettings().url()
+    return _pool(RuntimeSettings().url())
+
+
+@lru_cache
+def auth_engine():
+    return _pool(AuthSettings().url())
+
+
+def _pool(url):
     return create_engine(
         url,
         hide_parameters=True,

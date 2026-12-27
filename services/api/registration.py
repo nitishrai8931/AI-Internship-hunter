@@ -19,17 +19,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
+from .config import session_settings
 from .database import cache, engine
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Registration"])
 log = logging.getLogger(__name__)
 hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1)
 slots = BoundedSemaphore(2)
-ORIGINS = frozenset(
-    f"http://{host}:{port}"
-    for host in ("localhost", "127.0.0.1")
-    for port in (3000, 8000)
-)
+ORIGINS = session_settings.origins
 MAX_BODY = 8192
 # Redis server time and one atomic sliding window across API processes.
 LIMIT = """
@@ -37,7 +34,7 @@ local t = redis.call('TIME')
 local now = tonumber(t[1])*1000 + math.floor(tonumber(t[2])/1000)
 local k = KEYS[1]
 redis.call('ZREMRANGEBYSCORE', k, '-inf', now-900000)
-if redis.call('ZCARD', k) >= 5 then
+if redis.call('ZCARD', k) >= tonumber(ARGV[2]) then
     local first = redis.call('ZRANGE', k, 0, 0, 'WITHSCORES')
     return math.ceil((tonumber(first[2])+900000-now)/1000)
 end
@@ -47,11 +44,10 @@ return 0
 """
 
 
-class Registration(BaseModel):
+class Credentials(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
     email: str = Field(max_length=320)
     password: SecretStr = Field(min_length=15, max_length=128)
-    full_name: str = Field(min_length=1, max_length=150)
 
     @field_validator("email")
     @classmethod
@@ -63,6 +59,10 @@ class Registration(BaseModel):
         except EmailNotValidError:
             raise ValueError("Invalid email") from None
         return address.ascii_email.lower()
+
+
+class Registration(Credentials):
+    full_name: str = Field(min_length=1, max_length=150)
 
     @field_validator("full_name")
     @classmethod
@@ -112,7 +112,7 @@ def check_limit(peer, key):
     ip = ipaddress.ip_address(peer)
     address = getattr(ip, "ipv4_mapped", None) or ip
     suffix = hashlib.sha256(address.packed).hexdigest()
-    return int(cache().eval(LIMIT, 1, "register:v1:" + suffix, str(key)))
+    return int(cache().eval(LIMIT, 1, "register:v1:" + suffix, str(key), 5))
 
 
 def submit(raw, key):
