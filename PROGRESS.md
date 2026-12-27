@@ -146,3 +146,19 @@ The existing profile table and column-level grants already support these operati
 Local verification passed 68 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated registration/session/verification/profile suites, and scoped secret and dependency checks. Backend dependency audit found no known vulnerabilities and npm audit reported zero. [Foundation run 52155198653](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52155198653) passed for the implementation commit. Node 20 action deprecation warnings remain.
 
 The original Phase 2 requirements for registration, login, profile management, secure sessions, migrations and authorization are implemented and verified for local development. Production HTTPS, trusted ingress, real email delivery approval, operational retention, key rotation and distributed abuse controls remain outstanding. Dedicated security scanning and action runtime upgrades remain maintenance work. Phase 3 implementation has not started. See the [Phase 3 plan](docs/PHASE_3_PLAN.md) and [Phase 3.1 intake plan](docs/PHASE_3_1_PLAN.md).
+
+## Future UI direction
+
+When frontend UI development resumes, explore a professional 3D interface with accessible, responsive and performance-conscious interactions. This is a future design preference; no UI implementation is scheduled here.
+
+## Phase 3.1 — secure resume intake
+
+Implemented authenticated PDF/DOCX intake and owner-only paginated metadata endpoints. Uploads require origin and session-bound CSRF checks. The private local adapter uses random immutable keys, SHA-256 integrity checks, quarantine and bounded validation. Redis limits uploads to 10 per user per 15 minutes. PostgreSQL serializes quota checks, enforcing 20 versions and 100 MiB per user.
+
+Revision 0007_resume_intake adds forced-RLS resume and version tables, restricted creation and scanning functions, and a separate scanner role. A verified logical backup was restored and upgraded with synthetic users, profiles and sessions before the working upgrade. Working baseline counts remained unchanged at zero users, profiles, sessions and verifications and one audit event. Existing volumes and recovery databases were preserved.
+
+The isolated real ClamAV test passed clean and harmless antivirus-test-signature detection. The restricted scanner service started successfully. Scanner outages leave files quarantined; retries are bounded to three attempts. A dry-run orphan reconciliation tool is available for uncertain storage/database outcomes. The default local stack leaves scanning opt-in.
+
+Verification passed 85 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, isolated authentication/profile/upload suites and dependency audits. All four existing local services were healthy. Scoped staged secret and artifact checks passed. Hosted CI is pending publication of this branch.
+
+Phase 3.2 remains unimplemented. The [parsing plan](docs/PHASE_3_2_PLAN.md) covers bounded text extraction and source references. Production storage encryption, scanner signature operations, retention, quotas and deployment isolation require operational review before public use.

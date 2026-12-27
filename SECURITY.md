@@ -46,3 +46,13 @@ The local API currently ignores forwarding headers. A production proxy deploymen
 ## Phase 2.6 profile boundary
 
 Profile reads and writes require a valid active session. Updates require the configured origin and session-bound CSRF header. Only the documented profile fields are accepted. Column grants exclude ownership and account fields, and forced RLS restricts rows to the transaction-local actor. Values are bound parameters. Audit records contain fixed event names and reason codes, never profile values. Profile responses use no-store caching. Keep profile bodies and URLs out of access and error logs.
+
+## Phase 3.1 private resume intake
+
+Only authenticated active users can upload or view their own metadata. Mutations require the existing origin and session-bound CSRF controls. A Redis sliding window limits each user to 10 attempts per 15 minutes. Four concurrent uploads per API process bound memory pressure. Limits are 10 MiB per file, 100 PDF pages, 1,000 DOCX entries and 50 MiB expanded DOCX data. Validation runs in a time- and resource-limited subprocess without application credentials. Unsupported active PDF content, encrypted files, unsafe archives and external relationships are rejected.
+
+The private volume is outside the web root. Server-generated UUID keys are immutable and files have restricted permissions. The scanner verifies SHA-256 before submitting bytes to ClamAV. Only a successful scan marks a version clean. Scanner failures retry at most three times and never release files. The optional scanner receives a read-only volume and a restricted database credential. Keep scanner signatures current and restrict network access in production.
+
+Enable local scanning with `docker compose --profile resume-scan up -d --build resume-scanner`. ClamAV needs network access to update signatures. Without the worker, uploads remain quarantined. The image is digest-pinned; review and update it and its signatures regularly.
+
+Known failed uploads remove their newly created unreferenced object. Uncertain database outcomes preserve the object. `docker compose --profile resume-maintenance run --rm --no-deps resume-maintenance` performs a dry run against objects older than 24 hours. Review the result and a verified backup before explicitly adding `--apply`. Referenced objects and recent files are skipped. Do not expose the maintenance credential or volume. Plan coordinated retention, deletion and backup policies before production.

@@ -49,3 +49,9 @@ High overall. Storage security and document parsing carry substantial operationa
 ## First milestone
 
 See [Phase 3.1 secure resume intake](PHASE_3_1_PLAN.md) for the proposed upload, storage, ownership, security and acceptance plan. Implementation requires approval.
+
+## Phase 3.1 checkpoint
+
+Secure intake is implemented at 0007_resume_intake. The API accepts multipart file uploads and exposes owner-only metadata. The private local adapter, validation subprocess, restricted ClamAV worker and dry-run orphan reconciliation support quarantine and safe recovery. See SECURITY.md and database/MIGRATIONS.md for operational requirements. The optional scanner must be enabled for files to become clean.
+
+The next proposed milestone is [Phase 3.2 bounded parsing](PHASE_3_2_PLAN.md). Structured AI extraction, profile drafts and matching remain later work.

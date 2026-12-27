@@ -63,3 +63,9 @@ This is a forward-only migration. Back up and rehearse restoration before applyi
 ## Phase 2.6 profile management
 
 No migration was required. Revision 0006_email_verification retains the existing forced RLS policy on app.user_profiles and hunter_app column-level UPDATE grants for permitted profile fields and updated_at. Ownership is not writable. The isolated profile integration suite verifies runtime grants and cross-user isolation.
+
+## 0007_resume_intake
+
+Adds app.resumes and app.resume_versions with composite ownership references, unique per-user content hashes, private object keys, size and status constraints, and scan indexes. Both tables enforce forced RLS. The API can read only permitted metadata and execute the quota-checked creation function. The separate hunter_scan role can claim and finish leased jobs and check whether an object is referenced. It cannot read account tables or directly update intake rows.
+
+Before upgrading, initialize the new SCAN_DB_PASSWORD with scripts/init-env.py, back up the database and verify restoration in isolation. Rehearse a populated upgrade and compare baseline counts. The migration is forward-only. Recover from a verified backup using the documented isolated recovery procedure. Do not delete the existing volume or recovery databases.
