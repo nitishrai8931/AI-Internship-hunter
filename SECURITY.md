@@ -89,3 +89,6 @@ Drafts expire after 30 days or when their source draft is deleted. Expired recor
 
 ## Discovery boundary
 Only the synthetic adapter is enabled. Its offline registry entry must match the database policy before ingestion. Fixtures use reserved invalid URLs. The per-instance limit is for serial fixture tests only. Shared provider quotas require coordinated enforcement before network access. Treat all listing text as untrusted plain text. Never pass it to a shell, HTML renderer or instruction channel. Keep user data out of shared listings.
+
+## Offline ingestion
+No HTTP client, DNS lookup, live credentials or provider activation. Response envelopes simulate DNS answers, connected peer, elapsed time and bytes. Fixture validation rejects redirects, nonpublic addresses, peer changes and invalid JSON. This does not enforce live network policy. Require isolated egress, TLS hostname validation, pinned resolution, streamed limits and secret management before enabling network access. Only synthetic rows are writable by the NOLOGIN hunter_ingest role. No API permission to read attempts.

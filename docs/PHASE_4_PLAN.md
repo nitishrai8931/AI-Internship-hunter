@@ -27,3 +27,6 @@ Source terms and availability vary. Missing salary, dates and ambiguous descript
 
 ## Phase 4.1 checkpoint
 The offline registry in services/api/discovery.py records the synthetic source policy. The adapter labels all six fixtures, leaves absent fields unknown and never contacts a provider. Exact source IDs drive upserts. Matching company, title and application URL across sources only flags a possible duplicate. See [Phase 4.2](PHASE_4_2_PLAN.md).
+
+## Phase 4.2 offline checkpoint
+Explicit expiry takes priority. Missing availability evidence stays unknown. Synthetic observations with a future expiry are active for up to 24 hours after verification, then stale. Failures preserve previous listings. Each batch processes at most five pages under a transaction lock. Three consecutive unsuccessful attempts trigger a one-hour cooldown. Retry-After can extend this. No autonomous retry worker. See [Phase 4.3](PHASE_4_3_PLAN.md).
