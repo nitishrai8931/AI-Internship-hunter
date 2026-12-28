@@ -98,3 +98,6 @@ The forward-only migration was verified by restoring a logical backup into an is
 
 ## 0012_job_discovery_foundation
 Adds app.job_sources and app.job_listings. The migration seeds only the offline policy. Public catalog data has no user ownership. Runtime access is read-only and fixture writes run as owner in isolated transactions. Source and external ID form a unique pair. Verification timestamps guard against stale updates. Back up and restore before upgrading. Downgrade drops both catalog tables and requires separate data preservation if populated.
+
+## 0013_catalog_rls
+Apply through head. Both shared tables enforce forced RLS with a shared read policy for hunter_app and a management policy for hunter_owner. No account identity is required for shared rows.
