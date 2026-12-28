@@ -38,6 +38,7 @@ jobs:
           export VERIFICATION_OUTBOX_PASSWORD=$(openssl rand -hex 32)
           export AUTH_DB_PASSWORD=$(openssl rand -hex 32)
           export APP_DB_PASSWORD=$(openssl rand -hex 32)
+          export SCHEDULER_DB_PASSWORD=$(openssl rand -hex 32)
           export EXTRACT_DB_PASSWORD=$(openssl rand -hex 32)
           export PARSE_DB_PASSWORD=$(openssl rand -hex 32)
           export SCAN_DB_PASSWORD=$(openssl rand -hex 32)
@@ -95,6 +96,8 @@ jobs:
           "${extracts[@]}" --profile resume-extract up --build -d --no-deps resume-extract-worker
           "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py
           "${private_discovery[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/private_stack.py
+          "${private_discovery[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/operations_stack.py
+          "${private_discovery[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/discovery_bench.py
           "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py
           "${registration[@]}" exec -T api python -c "import urllib.request as u; u.urlopen('http://localhost:8000/live'); u.urlopen('http://localhost:8000/health')"
           curl -fsS http://localhost:3000/ | grep 'All systems operational' >/dev/null

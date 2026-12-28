@@ -87,9 +87,9 @@ def main():
         engine = create_engine(
             URL.create(
                 "postgresql+psycopg",
-                username="hunter_local",
+                username="hunter_scheduler",
                 host="postgres",
-                password=os.environ["POSTGRES_PASSWORD"],
+                password=os.environ["SCHEDULER_DB_PASSWORD"],
                 database=os.environ["POSTGRES_DB"],
             ),
             hide_parameters=True,
@@ -125,7 +125,20 @@ def main():
                     "select token from app.discovery_claim()"
                 ).scalar()
 
-        old = claim()
+        from concurrent.futures import ThreadPoolExecutor
+        from time import perf_counter
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            start = perf_counter()
+            assert all(pool.map(lambda _: api("searches", "GET", 200, a), range(4)))
+            print(
+                "Four parallel search reads ms", round((perf_counter() - start) * 1000)
+            )
+            start = perf_counter()
+            winners = [v for v in pool.map(lambda _: claim(), range(4)) if v]
+            assert len(winners) == 1
+            print("Four competing claims ms", round((perf_counter() - start) * 1000))
+            old = winners[0]
         assert old and claim() is None
         for i in range(3):
             sql(

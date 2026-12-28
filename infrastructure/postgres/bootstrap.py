@@ -9,6 +9,7 @@ from psycopg import sql
 def bootstrap():
     env = os.environ
     secrets = {
+        "hunter_scheduler": env["SCHEDULER_DB_PASSWORD"],
         "hunter_extract": env["EXTRACT_DB_PASSWORD"],
         "hunter_parse": env["PARSE_DB_PASSWORD"],
         "hunter_scan": env["SCAN_DB_PASSWORD"],
@@ -59,9 +60,18 @@ def bootstrap():
             "AND NOT (member='hunter_migrator'::regrole AND roleid='hunter_owner'::regrole)"
         ).fetchone():
             raise RuntimeError("Unexpected role membership")
+        execute("GRANT hunter_schedule TO hunter_scheduler WITH INHERIT FALSE, SET TRUE")
+        if execute("""
+            SELECT 1 FROM pg_auth_members WHERE
+              (member IN ('hunter_schedule'::regrole,'hunter_scheduler'::regrole)
+               OR roleid IN ('hunter_schedule'::regrole,'hunter_scheduler'::regrole))
+              AND NOT (member='hunter_scheduler'::regrole AND roleid='hunter_schedule'::regrole
+                AND NOT admin_option AND NOT inherit_option AND set_option)
+        """).fetchone():
+            raise RuntimeError("Unexpected scheduler membership")
         database = sql.Identifier(db)
         execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(database))
-        execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO hunter_app, hunter_auth, hunter_mailer, hunter_scan, hunter_parse, hunter_extract, hunter_migrator")
+        execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO hunter_app, hunter_auth, hunter_mailer, hunter_scan, hunter_parse, hunter_extract, hunter_scheduler, hunter_migrator")
                 .format(database))
         execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         for name in ("app", "audit", "migrations"):

@@ -16,6 +16,9 @@ services:
     environment:
       POSTGRES_DB: hunter_registration_test
       VERIFICATION_OUTBOX_PASSWORD: ${VERIFICATION_OUTBOX_PASSWORD:?Run scripts/init-env.py}
+  discovery-scheduler:
+    environment:
+      POSTGRES_DB: hunter_registration_test
   migrate:
     environment:
       POSTGRES_DB: hunter_registration_test
