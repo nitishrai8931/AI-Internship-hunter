@@ -104,3 +104,6 @@ Apply through head. Both shared tables enforce forced RLS with a shared read pol
 
 ## 0014_job_ingestion
 Run role bootstrap before this forward-only revision. It adds forced-RLS job_attempts, source/time and catalog ordering indexes and restricted fixture ingestion grants. Existing source policy stores approval and quota. Listing verified timestamps track successful observations. Rehearse restoration and populated upgrades before migration. Recovery requires a verified backup.
+
+## 0015_personalized_discovery
+Bootstrap the NOLOGIN hunter_schedule role before migrating. The discovery_settings table separates preferences and saved searches. Composite foreign keys protect run ownership and cascade deletion. Scheduled time and search ID identify a run. Replacement clears history and invalidates outstanding leases. Settings expire 180 days after writing. History is visible for 30 days. Claim ticks prune expired rows, so physical deletion requires regular ticks. The API also prunes expired settings on mutation. Rehearse against a restored backup and populated fixtures. This revision is forward-only.

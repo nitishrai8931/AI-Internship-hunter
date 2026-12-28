@@ -31,6 +31,9 @@ class Row(Contract):
     description: str | None = None
     location: str | None = None
     kind: Literal["internship"] | None = None
+    stipend: int | None = None
+    currency: str | None = None
+    duration_months: int | None = None
     application_url: str | None = None
     required: tuple[str, ...] | None = None
     preferred: tuple[str, ...] | None = None

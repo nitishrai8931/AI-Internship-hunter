@@ -83,3 +83,8 @@ Authenticated GET /api/v1/internships accepts title, location, mode, kind, skill
 
 ## Phase 4.3 offline discovery
 GET /api/v1/internships also accepts company, preferred_skill, published_since and verified_hours. GET /api/v1/resumes/{resume_id}/internships uses the signed-in owner's completed draft and optional mode, location and kind preferences. Both endpoints exclude fixtures and return empty results while no source is approved.
+
+## Private discovery
+Under /api/v1/discovery, use GET and PUT or DELETE on /preferences, GET and POST on /searches, PUT or DELETE on /searches/{id}, and GET on /searches/{id}/run or /status. PUT replaces the resource. Changes require the session origin and CSRF header. Search intervals use hours from 1 to 168. Omit hours to disable scheduling. Stipends require a matching three-letter currency.
+
+GET /api/v1/resumes/{resume_id}/internships accepts search_id and page. Candidate choices stay separate from resume evidence. Live results remain empty. Scheduled test counts refer exclusively to offline fixtures.

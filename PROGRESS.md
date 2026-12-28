@@ -225,3 +225,8 @@ Implemented fixture-only response validation, atomic batch upserts with a durabl
 
 ## Phase 4.3 offline internship ranking
 Implemented isolated synthetic board processing, enhanced filters, read-only evidence ranking and aggregate monitoring. Verified worker network isolation, local TLS hostname rejection, redirect and response limits, conflict rollback, role restrictions and session ownership. Build the worker before piping its output into ingestion. Mixed build output was rejected during rehearsal and the clean retry succeeded after cooldown. First page over 1,000 added fixtures took 10 ms locally. Docker passed 132 backend tests, two frontend tests, lint, type checking, dependency audits and Alembic checks at unchanged 0014_job_ingestion. Live sources remain disabled.
+
+## Phase 4.4 personalized discovery
+Added owner-scoped saved searches, separate preferences, relevance v2, offline scheduler ticks and aggregate monitoring. Verified checksum and isolated backup restoration. The populated upgrade preserved two users, two resumes, two drafts, one match and four listings. Working counts were unchanged at 0015_personalized_discovery. Alembic consistency and four core service checks passed.
+
+Local Docker verification passed 133 backend tests, isolated CRUD, CSRF, ownership, quotas, revocation, lease recovery, cancellation and ingestion rollback checks. Two frontend tests, lint, TypeScript and dependency audits passed. A synthetic best match at position 81 ranked first. Continuous supervision and live discovery are disabled. See the Phase 4.5 plan for remaining acceptance work.

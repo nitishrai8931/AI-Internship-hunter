@@ -95,3 +95,8 @@ No HTTP client, DNS lookup, live credentials or provider activation. Response en
 
 ## Offline board worker
 The opt-in discovery-worker accepts a single synthetic board envelope on stdin and emits bounded normalized fixture JSON on stdout. Keep build output separate. It runs without database access, secrets, persistent storage or IP networking. Only the restricted ingestion transaction writes rows. The boundary test uses an ephemeral certificate and a Unix socket pair with a fixed fixtures.invalid hostname. DNS and real network destinations are entirely disabled. Live transport requires separate deployment controls and authorization. The read-only ranking route stores no results and accepts no evidence from the caller.
+
+## Personalized discovery
+Settings and history enforce owner RLS. Requests use authenticated session identity and the discovery budget of 120 requests per 15 minutes per user. Mutation bodies are capped at 8 KiB. Changes record event names and request IDs without filters. Never log leases, private query parameters or payloads. Remove query strings from proxy logs before deployment.
+
+The offline scheduler uses a restricted role with claim and completion functions and synthetic-only catalog reads. No provider calls are possible in its search path. A changed authorization policy cancels the execution. A local catalog read consumes zero provider requests. Ingestion retains its separate shared quota. Production login provisioning, continuous supervision and monitoring export remain pending.

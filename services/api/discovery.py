@@ -63,6 +63,8 @@ class Listing(Contract):
     location: str | None = None
     mode: Literal["remote", "hybrid", "onsite"] | None = None
     compensation: str | None = None
+    stipend: int | None = Field(default=None,strict=True,ge=0,le=10000000)
+    duration_months: int | None = Field(default=None,strict=True,ge=1,le=36)
     currency: str | None = Field(default=None, pattern="^[A-Z]{3}$")
     application_url: str | None = Field(
         default=None, pattern=r"^https://fixtures\.invalid/[a-z0-9-]+$"
