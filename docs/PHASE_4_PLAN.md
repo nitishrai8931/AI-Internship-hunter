@@ -24,3 +24,6 @@ Test synthetic source contracts, duplicate and expired listings, filters, scorin
 ## Risks
 
 Source terms and availability vary. Missing salary, dates and ambiguous descriptions require explicit unknown states. Production scheduling needs monitoring, retention and operational controls.
+
+## Phase 4.1 checkpoint
+The offline registry in services/api/discovery.py records the synthetic source policy. The adapter labels all six fixtures, leaves absent fields unknown and never contacts a provider. Exact source IDs drive upserts. Matching company, title and application URL across sources only flags a possible duplicate. See [Phase 4.2](PHASE_4_2_PLAN.md).

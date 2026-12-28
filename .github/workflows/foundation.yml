@@ -75,6 +75,7 @@ jobs:
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
           "${registration[@]}" run --rm --no-deps -e INTEGRATION=1 -e HOME=/tmp -v "$PWD/tests:/app/tests:ro" api sh -ec 'python -m pip install --disable-pip-version-check --no-cache-dir -q --target /tmp/deps pytest==9.2.0 httpx==0.29.0 && PYTHONPATH=/tmp/deps python -B -m pytest -p no:cacheprovider --tb=short -q'
           "${registration[@]}" run --rm --no-deps migrate alembic check
+          "${registration[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" migrate python /checks/discovery_stack.py
           "${sessions[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           "${sessions[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/session_stack.py

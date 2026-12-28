@@ -86,3 +86,6 @@ A source span proves provenance and cannot establish a qualification's truth. Ne
 Draft versions store only evidence identifiers. Database constraints validate ownership and a trigger rejects claims outside the source draft. Mutations require an active session, origin and CSRF checks and a Redis rate limit. Approval records a specific version and never edits the original resume or profile. Draft deletion cascades to versions and approvals.
 
 Drafts expire after 30 days or when their source draft is deleted. Expired records are hidden by RLS and pruned on subsequent owner mutations. Production needs an independent scheduled purge and backup retention policy. Keep private responses and document contents out of logs. No external model or rendering service is enabled.
+
+## Discovery boundary
+Only the synthetic adapter is enabled. Its offline registry entry must match the database policy before ingestion. Fixtures use reserved invalid URLs. The per-instance limit is for serial fixture tests only. Shared provider quotas require coordinated enforcement before network access. Treat all listing text as untrusted plain text. Never pass it to a shell, HTML renderer or instruction channel. Keep user data out of shared listings.
