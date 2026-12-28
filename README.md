@@ -91,3 +91,8 @@ GET /api/v1/resumes/{resume_id}/internships accepts search_id and page. Candidat
 
 ## Offline scheduler
 Run scripts/init-env.py to initialize the missing local scheduler secret before building. The scheduler stays disabled in ordinary Compose startup. For an approved offline environment only, start with docker compose --profile offline-scheduler up --build -d discovery-scheduler and stop with docker compose --profile offline-scheduler stop discovery-scheduler. Startup enables retention cleanup. See [Phase 4 acceptance](docs/PHASE_4_ACCEPTANCE.md).
+
+## Offline application drafts
+Start with an approved tailored resume version. POST /api/v1/application-drafts with resume_id, version_id and opportunity. Use the literal practice-python for the fictional exercise or an eligible synthetic catalog UUID. GET the collection or an individual draft by ID. Use GET /{id}/history for the private event history.
+
+Read the current material and sequence. POST /{id}/review with seq to mark the revision for review. POST /{id}/approve with the new seq to approve that material locally. POST /{id}/versions with seq and an ordered claim_ids array to revise the selection. POST /{id}/discard with seq to close a draft. All paths are relative to the collection. No operation submits anything.

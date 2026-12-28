@@ -233,3 +233,8 @@ Local Docker verification passed 133 backend tests, isolated CRUD, CSRF, ownersh
 
 ## Phase 4.5 offline readiness
 Verified backup checksum, restoration and populated upgrade before applying 0016_discovery_operations. Working counts were unchanged. The dedicated scheduler passed login, concurrent claim, cancellation, startup, restart, shutdown and database connection recovery checks in disposable environments. Maintenance passed outage protection, bounded cleanup, idempotency and suspension checks. Local verification passed 135 backend tests, two frontend tests, Ruff, ESLint, TypeScript, Alembic consistency and dependency audits. See [acceptance](docs/PHASE_4_ACCEPTANCE.md) for benchmarks and outstanding live access, security and operations work. The scheduler is off by default. No provider activation or application automation.
+
+## Phase 5.1 private application preparation
+Implemented offline application drafts, approved tailored-version selection, evidence-only revisions, mandatory review, explicit approval, discard and immutable event history. Verified the checksum and isolated backup restore. The populated 0017_application_drafts upgrade preserved two users, two resumes, two candidate drafts, one match, four listings and one saved search. Working baseline counts were unchanged and Alembic reported no drift.
+
+Local checks passed 137 backend tests, two frontend tests, Ruff, ESLint, TypeScript and both dependency audits. The disposable tailoring stack verified concurrent creation, rollback after a forced history insert failure, cross-user denial, CSRF, evidence selection, approval invalidation, source revocation, expiry and cascade deletion. No external application actions are enabled. See [Phase 5.2 planning](docs/PHASE_5_2_PLAN.md).

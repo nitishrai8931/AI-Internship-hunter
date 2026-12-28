@@ -3,6 +3,7 @@ from redis import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from .application_api import router as application_router
 from .database import cache, engine
 from .discovery_private import router as private_router
 from .discovery_search import router as discovery_router
@@ -17,6 +18,7 @@ from .verification import router as verification_router
 
 app = FastAPI(title="AI Internship Hunter", version="0.1.0")
 app.include_router(router)
+app.include_router(application_router)
 app.include_router(profiles_router)
 app.include_router(discovery_router)
 app.include_router(private_router)
