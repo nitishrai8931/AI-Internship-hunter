@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import URL, create_engine, event, select, text
 
 from services.api.discovery_models import jobs
-from services.api.discovery_pipeline import run_batch
+from services.api.discovery_pipeline import operational_snapshot, run_batch
 from services.api.discovery_search import Filters, availability, search
 from services.api.discovery_transport import Response
 
@@ -34,6 +34,9 @@ now = datetime.now(UTC)
 row = {
     "external_id": "a",
     "title": "Python Intern",
+    "kind": "internship",
+    "preferred": ["Git"],
+    "published": now.isoformat(),
     "company": "Fixture",
     "required": ["SQL"],
     "expires": (now + timedelta(days=1)).isoformat(),
@@ -64,6 +67,8 @@ assert (
 )
 assert run_batch(engine, [batch]) == "deferred"
 with engine.connect() as conn:
+    metrics = operational_snapshot(conn)
+    assert metrics["last_success"] and metrics["last_failure"] and metrics["retry_at"]
     assert conn.scalar(text("select current_user")) == "hunter_ingest"
     assert not conn.scalar(
         text("select has_table_privilege(current_user,'app.users','SELECT')")
@@ -72,6 +77,9 @@ with engine.connect() as conn:
     assert search(conn, Filters()) == []
     f = Filters(
         title="python",
+        company="Fixture",
+        preferred_skill="git",
+        published_since=now.date(),
         skill="SQL",
         mode="remote",
         location="city",

@@ -181,6 +181,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+  discovery-worker:
+    profiles: [offline-discovery]
+    build: ./services/api
+    command: ["python", "-I", "-c", "import runpy,sys; sys.path.insert(0,'/app'); runpy.run_module('services.api.discovery_worker',run_name='__main__')"]
+    network_mode: none
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 16
+    mem_limit: 160m
+    cpus: 0.5
+    tmpfs: ["/tmp:size=8m,noexec,nosuid,nodev"]
+    logging:
+      driver: none
 volumes:
   parse_exchange:
   resume_private:

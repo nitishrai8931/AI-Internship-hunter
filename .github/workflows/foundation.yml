@@ -77,6 +77,8 @@ jobs:
           "${registration[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" migrate python /checks/discovery_stack.py
           "${registration[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/ingestion_stack.py
+          "${registration[@]}" run --build --rm --no-deps -T -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" discovery-worker python /checks/worker_boundary.py
+          echo '{"jobs":[{"id":42,"title":"Test Intern","absolute_url":"https://fixtures.invalid/42"}]}' | "${registration[@]}" run --rm --no-deps -T discovery-worker | "${sessions[@]}" run --rm --no-deps -T -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/catalog_stack.py
           "${sessions[@]}" run --rm --no-deps migrate alembic check
           "${registration[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/registration_stack.py
           "${sessions[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/session_stack.py

@@ -30,3 +30,6 @@ The offline registry in services/api/discovery.py records the synthetic source p
 
 ## Phase 4.2 offline checkpoint
 Explicit expiry takes priority. Missing availability evidence stays unknown. Synthetic observations with a future expiry are active for up to 24 hours after verification, then stale. Failures preserve previous listings. Each batch processes at most five pages under a transaction lock. Three consecutive unsuccessful attempts trigger a one-hour cooldown. Retry-After can extend this. No autonomous retry worker. See [Phase 4.3](PHASE_4_3_PLAN.md).
+
+## Phase 4.3
+Relevance version 1 evaluates the latest 50 eligible internships and up to 500 private evidence rows. Phase 3 match scores contribute 80 percent and known exact preferences share 20 percent. Without comparable preferences the evidence score stands alone. Without recognized requirements the score is null. Missing preferences remain unknown. Equal scores sort by ID. Identical requirement text is evaluated once per request. Vocabulary, extraction quality and bounded coverage limit recall. Scores do not predict hiring. The operational snapshot reports successful and failed observations, retry time and rolling requests against the source quota. No schema changes were needed.
