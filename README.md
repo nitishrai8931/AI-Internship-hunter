@@ -88,3 +88,6 @@ GET /api/v1/internships also accepts company, preferred_skill, published_since a
 Under /api/v1/discovery, use GET and PUT or DELETE on /preferences, GET and POST on /searches, PUT or DELETE on /searches/{id}, and GET on /searches/{id}/run or /status. PUT replaces the resource. Changes require the session origin and CSRF header. Search intervals use hours from 1 to 168. Omit hours to disable scheduling. Stipends require a matching three-letter currency.
 
 GET /api/v1/resumes/{resume_id}/internships accepts search_id and page. Candidate choices stay separate from resume evidence. Live results remain empty. Scheduled test counts refer exclusively to offline fixtures.
+
+## Offline scheduler
+Run scripts/init-env.py to initialize the missing local scheduler secret before building. The scheduler stays disabled in ordinary Compose startup. For an approved offline environment only, start with docker compose --profile offline-scheduler up --build -d discovery-scheduler and stop with docker compose --profile offline-scheduler stop discovery-scheduler. Startup enables retention cleanup. See [Phase 4 acceptance](docs/PHASE_4_ACCEPTANCE.md).

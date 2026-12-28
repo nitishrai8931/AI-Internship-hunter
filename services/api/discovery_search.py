@@ -53,7 +53,9 @@ def availability():
     )
 
 
-def search(conn, filters, *, fixtures=False):
+def search(conn, filters, *, fixtures=False, skill_hints=()):
+    from sqlalchemy.dialects.postgresql import array
+
     p = jobs.c.payload
     query = select(
         jobs.c.id,
@@ -94,10 +96,14 @@ def search(conn, filters, *, fixtures=False):
         )
     if filters.skill:
         query = query.where(p["required"].contains([filters.skill.casefold()]))
+    ordering = [jobs.c.verified.desc(), jobs.c.id]
+    if skill_hints:
+        overlap = p["required"].has_any(array(list(skill_hints[:16])))
+        ordering.insert(0, overlap.desc().nullslast())
     return [
         {**row, "id": str(row["id"]), "age": float(row["age"])}
         for row in conn.execute(
-            query.order_by(jobs.c.verified.desc(), jobs.c.id)
+            query.order_by(*ordering)
             .offset((filters.page - 1) * filters.size)
             .limit(filters.size)
         ).mappings()
@@ -230,9 +236,9 @@ def recommendations(
         filters = Filters.model_validate(
             lookup(conn, actor, preferences.search_id).payload
         )
-    rows = search(conn, filters.model_copy(update={"page": 1, "size": 200}))
+    window = filters.model_copy(update={"page": 1, "size": 200})
     facts = []
-    if rows:
+    if LIVE:
         evidence = conn.execute(
             text("""
             SELECT c.category,c.value,e.block_id,e.start_offset,e.end_offset
@@ -253,9 +259,18 @@ def recommendations(
             )
             for r in evidence
         ]
+    hints = sorted(
+        {
+            f.value.strip().casefold()
+            for f in facts
+            if f.category == "technical_skills" and len(f.value) <= 80
+        }
+    )
+    rows = search(conn, window, skill_hints=hints)
     return JSONResponse(
         {
             "version": "relevance-2",
+            "retrieval": "skills-first-1",
             "live_sources_configured": bool(LIVE),
             "items": rank(rows, facts, draft.uncertain, preferences, choices)[
                 (preferences.page - 1) * 20 : preferences.page * 20

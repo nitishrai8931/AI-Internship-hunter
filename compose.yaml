@@ -36,6 +36,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-hunter}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/init-env.py}
+      SCHEDULER_DB_PASSWORD: ${SCHEDULER_DB_PASSWORD:?Run scripts/init-env.py}
       EXTRACT_DB_PASSWORD: ${EXTRACT_DB_PASSWORD:?Run scripts/init-env.py}
       PARSE_DB_PASSWORD: ${PARSE_DB_PASSWORD:?Run scripts/init-env.py}
       SCAN_DB_PASSWORD: ${SCAN_DB_PASSWORD:?Run scripts/init-env.py}
@@ -181,6 +182,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+  discovery-scheduler:
+    profiles: [offline-scheduler]
+    build: ./services/api
+    command: ["python","-B","-m","services.api.discovery_ops"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-hunter}
+      POSTGRES_PASSWORD: ${SCHEDULER_DB_PASSWORD:?Run scripts/init-env.py}
+      DISCOVERY_MODE: offline
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "on-failure:3"
+    stop_grace_period: 35s
+    mem_limit: 192m
+    cpus: 0.5
+    pids_limit: 24
+    logging:
+      driver: local
+      options: {max-size: "1m", max-file: "2"}
   discovery-worker:
     profiles: [offline-discovery]
     build: ./services/api
