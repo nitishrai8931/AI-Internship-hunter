@@ -4,6 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from .database import cache, engine
+from .discovery_search import router as discovery_router
 from .extract_api import router as extract_router
 from .match_api import router as match_router
 from .profiles import router as profiles_router
@@ -16,6 +17,7 @@ from .verification import router as verification_router
 app = FastAPI(title="AI Internship Hunter", version="0.1.0")
 app.include_router(router)
 app.include_router(profiles_router)
+app.include_router(discovery_router)
 app.include_router(resumes_router)
 app.include_router(extract_router)
 app.include_router(match_router)

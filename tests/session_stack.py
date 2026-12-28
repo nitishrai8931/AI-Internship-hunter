@@ -92,6 +92,17 @@ def run():
         )
         assert call("me", 200, token=old)["email"] == a["email"]
         fresh, csrf = call("login", 200, a, old)
+        for credential, expected in ((old,401),(fresh,200)):
+            client = HTTPConnection("api",8000,timeout=10)
+            try:
+                client.request("GET","/api/v1/internships?skill=SQL",
+                               headers={"Cookie":f"{COOKIE}={credential}"})
+                result=client.getresponse()
+                assert result.status==expected
+                if expected==200:
+                    assert json.loads(result.read())=={"live_sources_configured":False,"items":[]}
+            finally:
+                client.close()
         assert old != fresh and csrf != old_csrf
         call("me", 401, token=old)
         call("logout", 403, token=fresh, marker=old_csrf)

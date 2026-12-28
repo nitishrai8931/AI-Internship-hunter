@@ -4,10 +4,12 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     Table,
     Text,
     UniqueConstraint,
     Uuid,
+    desc,
 )
 from sqlalchemy.dialects.postgresql import JSONB, insert
 
@@ -69,10 +71,33 @@ def ingest(connection, adapter: Adapter, now):
             connection.execute(
                 stmt.on_conflict_do_update(
                     index_elements=["source", "external_id"],
-                    set_={"status": job.status, "verified": job.verified, "payload": data},
+                    set_={
+                        "status": job.status,
+                        "verified": job.verified,
+                        "payload": data,
+                    },
                     where=jobs.c.verified < job.verified,
                 )
             )
         if page.cursor is None:
             return
         cursor = page.cursor
+
+
+Index("ix_catalog_order", desc(jobs.c.verified), jobs.c.id)
+attempts = Table(
+    "job_attempts",
+    Base.metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("source", Text, ForeignKey("app.job_sources.name"), nullable=False),
+    Column("observed", DateTime(timezone=True), nullable=False),
+    Column("requests", Integer, nullable=False),
+    Column("outcome", Text, nullable=False),
+    Column("retry_at", DateTime(timezone=True)),
+    CheckConstraint(
+        "requests BETWEEN 1 AND 5 AND outcome IN ('success','failed','limited')",
+        name="limits",
+    ),
+    Index("ix_attempt_source_time", "source", "observed"),
+    schema="app",
+)

@@ -28,7 +28,7 @@ def bootstrap():
         execute = conn.execute
         execute("SET LOCAL search_path = pg_catalog")
         execute("SELECT pg_advisory_xact_lock(21001)")
-        for name in ("hunter_owner", *secrets):
+        for name in ("hunter_owner", "hunter_ingest", *secrets):
             role = sql.Identifier(name)
             existing = execute(
                 "SELECT oid, shobj_description(oid, 'pg_authid') FROM pg_roles "

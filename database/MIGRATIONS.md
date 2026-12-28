@@ -101,3 +101,6 @@ Adds app.job_sources and app.job_listings. The migration seeds only the offline 
 
 ## 0013_catalog_rls
 Apply through head. Both shared tables enforce forced RLS with a shared read policy for hunter_app and a management policy for hunter_owner. No account identity is required for shared rows.
+
+## 0014_job_ingestion
+Run role bootstrap before this forward-only revision. It adds forced-RLS job_attempts, source/time and catalog ordering indexes and restricted fixture ingestion grants. Existing source policy stores approval and quota. Listing verified timestamps track successful observations. Rehearse restoration and populated upgrades before migration. Recovery requires a verified backup.
