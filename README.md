@@ -80,3 +80,6 @@ Phase 4.1 provides a synthetic source and normalized shared listings. Fixtures a
 
 ## Internship search
 Authenticated GET /api/v1/internships accepts title, location, mode, kind, skill, experience, page and size. Pages start at one and contain at most 50 results. Live sources are disabled. The API returns an empty list and live_sources_configured=false. See [source evaluation](docs/JOB_SOURCE_EVALUATION.md).
+
+## Phase 4.3 offline discovery
+GET /api/v1/internships also accepts company, preferred_skill, published_since and verified_hours. GET /api/v1/resumes/{resume_id}/internships uses the signed-in owner's completed draft and optional mode, location and kind preferences. Both endpoints exclude fixtures and return empty results while no source is approved.

@@ -112,3 +112,14 @@ def run_batch(engine, pages, source="synthetic"):
             )
         )
         return outcome
+
+
+def operational_snapshot(conn):
+    """Aggregate-only observations for a restricted operator."""
+    return dict(conn.execute(text("""
+        SELECT max(observed) FILTER (WHERE outcome='success') AS last_success,
+          max(observed) FILTER (WHERE outcome<>'success') AS last_failure,
+          (array_agg(retry_at ORDER BY observed DESC))[1] AS retry_at,
+          coalesce(sum(requests) FILTER (WHERE observed>now()-interval '1 minute'),0) AS requests
+        FROM app.job_attempts WHERE source=:source
+    """),{"source":FIXTURE.name}).mappings().one())

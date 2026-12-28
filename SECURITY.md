@@ -92,3 +92,6 @@ Only the synthetic adapter is enabled. Its offline registry entry must match the
 
 ## Offline ingestion
 No HTTP client, DNS lookup, live credentials or provider activation. Response envelopes simulate DNS answers, connected peer, elapsed time and bytes. Fixture validation rejects redirects, nonpublic addresses, peer changes and invalid JSON. This does not enforce live network policy. Require isolated egress, TLS hostname validation, pinned resolution, streamed limits and secret management before enabling network access. Only synthetic rows are writable by the NOLOGIN hunter_ingest role. No API permission to read attempts.
+
+## Offline board worker
+The opt-in discovery-worker accepts a single synthetic board envelope on stdin and emits bounded normalized fixture JSON on stdout. Keep build output separate. It runs without database access, secrets, persistent storage or IP networking. Only the restricted ingestion transaction writes rows. The boundary test uses an ephemeral certificate and a Unix socket pair with a fixed fixtures.invalid hostname. DNS and real network destinations are entirely disabled. Live transport requires separate deployment controls and authorization. The read-only ranking route stores no results and accepts no evidence from the caller.

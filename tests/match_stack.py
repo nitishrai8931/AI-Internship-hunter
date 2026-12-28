@@ -88,6 +88,9 @@ def main():
             engine.dispose()
         (a, ca), (b, cb) = identities
         path = f"/{resumes[0]}"
+        request("GET", path + "/internships", 401)
+        request("GET", path + "/internships", 404, b)
+        assert request("GET", path + "/internships", 200, a)["items"] == []
         payload = json.dumps({"job_description": "Required: Python, Rust\nEducation: bachelor\nProjects: Python"})
         request("GET", path + "/profile-draft", 401)
         request("GET", path + "/profile-draft", 404, b)

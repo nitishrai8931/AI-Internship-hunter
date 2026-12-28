@@ -30,7 +30,8 @@ class Row(Contract):
     company: str | None = None
     description: str | None = None
     location: str | None = None
-    kind: Literal["internship"] = "internship"
+    kind: Literal["internship"] | None = None
+    application_url: str | None = None
     required: tuple[str, ...] | None = None
     preferred: tuple[str, ...] | None = None
     experience: str | None = None
