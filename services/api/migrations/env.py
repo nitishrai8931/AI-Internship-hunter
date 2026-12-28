@@ -2,6 +2,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from services.api import (  # noqa: F401
+    application_models,
     discovery_models,
     extraction_models,
     matching_models,

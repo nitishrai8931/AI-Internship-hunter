@@ -77,8 +77,11 @@ def main():
         req("POST",approval,403,a)
         req("POST",approval,404,b,cb)
         assert req("POST",approval,200,a,ca)["approved"]
+        from application_stack import check
+        check(req,sql,resumes,d,ids,a,ca,b,cb)
         req("DELETE",base,404,b,cb)
         req("DELETE",base,200,a,ca)
+        assert sql("SELECT count(*) FROM app.application_history").fetchone()[0]==0
         req("GET",base,404,a)
         assert sql("SELECT count(*) FROM app.resumes WHERE id=%s",(resumes[0],)).fetchone()[0]==1
         print("Tailoring evidence, versioning, approval, isolation and deletion verified.")
