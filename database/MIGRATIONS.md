@@ -95,3 +95,9 @@ This revision is forward-only. Verify a logical backup by restoring it in isolat
 Adds owner-scoped tailored resumes, immutable versions and approvals. Composite references bind drafts to the matching source. A fixed-search-path trigger validates selected evidence. The runtime cannot update versions or directly delete drafts. Scoped functions delete or prune owned drafts. Expiry is 30 days and source deletion cascades.
 
 The forward-only migration was verified by restoring a logical backup into an isolated database, rehearsing a populated upgrade and running Alembic consistency checks. Preserve volumes and recovery databases. Schedule independent production cleanup of expired records.
+
+## 0012_job_discovery_foundation
+Adds app.job_sources and app.job_listings. The migration seeds only the offline policy. Public catalog data has no user ownership. Runtime access is read-only and fixture writes run as owner in isolated transactions. Source and external ID form a unique pair. Verification timestamps guard against stale updates. Back up and restore before upgrading. Downgrade drops both catalog tables and requires separate data preservation if populated.
+
+## 0013_catalog_rls
+Apply through head. Both shared tables enforce forced RLS with a shared read policy for hunter_app and a management policy for hunter_owner. No account identity is required for shared rows.

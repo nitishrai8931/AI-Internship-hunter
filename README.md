@@ -74,3 +74,6 @@ See [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [security](SECURITY.
 ## Resume tailoring
 
 Authenticated users can create a private tailored draft from an existing resume and match, retrieve versions, compare extracted claims, evaluate quality and explicitly approve or delete a draft. Approval leaves the source resume and profile unchanged. See [Phase 3 architecture](docs/PHASE_3_PLAN.md) for endpoints and limitations. Generation is deterministic and local. PDF/DOCX export and local model integration remain future options.
+
+## Offline discovery
+Phase 4.1 provides a synthetic source and normalized shared listings. Fixtures are fictional test data. No provider is contacted. See [the next discovery plan](docs/PHASE_4_2_PLAN.md).

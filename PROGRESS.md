@@ -214,3 +214,8 @@ Migration 0011_resume_drafts was rehearsed on a restored populated database befo
 Phase 3 roadmap capabilities are implemented for local development. PDF/DOCX export is deferred because the roadmap does not explicitly require export. Local model assistance remains disabled. Production encryption, retention operations, monitoring and deployment security remain outstanding.
 
 The [main merge verification](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52340457751) passed for 5ade02dc314c42f7b271648ec78113d49fbf66c2. Phase 4 job discovery is planned only and awaits approval.
+
+## Phase 4.1 - offline discovery
+The typed source registry, six synthetic internships and shared listing storage are implemented. No external access or user-facing listings are enabled. The restored backup and populated 0011 upgrade passed. Users, resumes, candidate drafts and matches each retained two rows in rehearsal. Working baseline counts were unchanged at 0012_job_discovery_foundation. Local Docker verification passed 114 backend tests and the rollback-only discovery check. Two frontend tests, Ruff, ESLint, TypeScript and dependency audits passed. All four core services remained healthy.
+
+Initial hosted registration checks caught the schema-wide forced RLS requirement on the new shared tables. Revision 0013_catalog_rls adds explicit shared read and owner management policies. Restore, rehearsal, registration, discovery and local schema checks passed with the original assertions intact.
