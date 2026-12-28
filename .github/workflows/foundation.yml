@@ -45,6 +45,7 @@ jobs:
           export REDIS_PASSWORD=$(openssl rand -hex 32)
           registration=(docker compose -p hunter-ci-registration -f compose.yaml -f tests/compose.sessions.yaml)
           verification=(docker compose -p hunter-ci-verification -f compose.yaml -f tests/compose.sessions.yaml)
+          tailors=(docker compose -p hunter-ci-tailors -f compose.yaml -f tests/compose.sessions.yaml)
           extracts=(docker compose -p hunter-ci-extracts -f compose.yaml -f tests/compose.sessions.yaml)
           parses=(docker compose -p hunter-ci-parses -f compose.yaml -f tests/compose.sessions.yaml)
           resumes=(docker compose -p hunter-ci-resumes -f compose.yaml -f tests/compose.sessions.yaml)
@@ -56,6 +57,7 @@ jobs:
             "${verification[@]}" down
             "${profiles[@]}" down
             "${resumes[@]}" --profile resume-scan down
+            "${tailors[@]}" down
             "${extracts[@]}" --profile resume-extract down
             "${parses[@]}" --profile resume-scan --profile resume-parse down
           }
@@ -66,6 +68,7 @@ jobs:
           "${resumes[@]}" up --build -d --wait --wait-timeout 120 api
           "${resumes[@]}" --profile resume-scan up -d --wait --wait-timeout 600 clamav
           "${parses[@]}" --profile resume-scan --profile resume-parse up --build -d --wait --wait-timeout 600 api resume-parse-worker clamav
+          "${tailors[@]}" up --build -d --wait --wait-timeout 120 api
           "${extracts[@]}" up --build -d --wait --wait-timeout 120 api
           "${profiles[@]}" up --build -d --wait --wait-timeout 120 api
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
@@ -80,6 +83,7 @@ jobs:
           "${parses[@]}" --profile resume-parse run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-parses_resume_private:/private/resumes:ro bootstrap python /checks/parse_stack.py
           "${resumes[@]}" run --rm --no-deps -e TEST_CLAMAV=1 -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" -v hunter-ci-resumes_resume_private:/private/resumes:ro bootstrap python /checks/resume_stack.py
           "${extracts[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/extraction_stack.py
+          "${tailors[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/tailor_stack.py
           "${extracts[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/match_stack.py
           "${extracts[@]}" --profile resume-extract up --build -d --no-deps resume-extract-worker
           "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py

@@ -1,7 +1,13 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from services.api import extraction_models, matching_models, parse_models, resume_models  # noqa: F401
+from services.api import (  # noqa: F401
+    extraction_models,
+    matching_models,
+    parse_models,
+    resume_models,
+    tailor_models,
+)
 from services.api.config import MigrationSettings
 from services.api.models import Base
 
