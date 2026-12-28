@@ -10,6 +10,7 @@ from .profiles import router as profiles_router
 from .registration import router
 from .resumes import router as resumes_router
 from .sessions import router as sessions_router
+from .tailor_api import router as tailor_router
 from .verification import router as verification_router
 
 app = FastAPI(title="AI Internship Hunter", version="0.1.0")
@@ -18,6 +19,7 @@ app.include_router(profiles_router)
 app.include_router(resumes_router)
 app.include_router(extract_router)
 app.include_router(match_router)
+app.include_router(tailor_router)
 app.include_router(sessions_router)
 app.include_router(verification_router)
 
