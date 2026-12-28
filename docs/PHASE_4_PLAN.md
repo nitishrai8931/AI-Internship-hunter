@@ -1,0 +1,26 @@
+# Phase 4 — Authorized job discovery
+
+## Scope
+
+The roadmap calls for authorized job-source integrations, search and filtering, deduplication, compatibility scoring and scheduled discovery. Application submission and outreach belong to later phases. Implementation requires approval.
+
+## Proposed milestones
+
+1. Define a source adapter contract and source authorization registry. Start with synthetic fixtures and one separately approved official API or permitted feed. Record terms, rate limits, attribution and retention requirements.
+2. Add normalized job and source records with stable source IDs, timestamps, location, work mode, salary where supplied and expiration status. Use composite uniqueness and migrations rehearsed against restored data.
+3. Implement authenticated search and filters for job type, location, work mode, skills and experience. Bound query sizes and apply owner-scoped preferences and RLS where appropriate.
+4. Deduplicate source IDs and cautiously identify cross-source duplicates. Preserve provenance and distinguish expired listings from unavailable sources.
+5. Reuse evidence-grounded matching with versioned explanations. Scores describe evidence coverage and do not predict hiring.
+6. Schedule bounded, idempotent background discovery with leases, retry limits, source rate limits and sanitized operational metrics.
+
+## Security and privacy
+
+Use only authorized sources and documented access methods. Never bypass authentication, CAPTCHA or platform restrictions. Treat listings as untrusted input. Restrict outbound destinations and prevent SSRF, avoid logging personal data and keep credentials in a secret store. Obtain approval before integrating any provider.
+
+## Verification
+
+Test synthetic source contracts, duplicate and expired listings, filters, scoring consistency, ownership, outages, retries, scheduling and rate limits. Rehearse migrations and restore tests, run regression and security scans, and verify hosted CI. No automated applications or production deployment are included.
+
+## Risks
+
+Source terms and availability vary. Missing salary, dates and ambiguous descriptions require explicit unknown states. Production scheduling needs monitoring, retention and operational controls.

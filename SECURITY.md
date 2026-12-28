@@ -80,3 +80,9 @@ Matching accepts bounded user-supplied JSON, requires an active session and enfo
 Only recognized requirement labels, scores, suggestions and evidence references are stored. Match records are protected by forced RLS and cascade with their candidate draft. The API role cannot update or delete them. An advisory transaction lock serializes duplicate and quota checks. Each user may retain at most 100 matches. Review retention and deletion operations before production.
 
 A source span proves provenance and cannot establish a qualification's truth. Negated or in-progress evidence is treated conservatively as uncertain. Scores measure recognized evidence coverage and cannot predict hiring outcomes. Do not log descriptions, private drafts or response bodies.
+
+## Phase 3.5 — tailored drafts
+
+Draft versions store only evidence identifiers. Database constraints validate ownership and a trigger rejects claims outside the source draft. Mutations require an active session, origin and CSRF checks and a Redis rate limit. Approval records a specific version and never edits the original resume or profile. Draft deletion cascades to versions and approvals.
+
+Drafts expire after 30 days or when their source draft is deleted. Expired records are hidden by RLS and pruned on subsequent owner mutations. Production needs an independent scheduled purge and backup retention policy. Keep private responses and document contents out of logs. No external model or rendering service is enabled.

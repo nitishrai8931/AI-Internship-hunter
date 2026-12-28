@@ -73,3 +73,11 @@ Deterministic local matching and grounded suggestions are implemented at 0010_re
 Weights are 40 for required skills, 15 for preferred skills, 15 for education, 15 for experience, 10 for projects and 5 for certifications. Each component measures the fraction of recognized requirements with supporting evidence. Components without recognized requirements are excluded and remaining weights are normalized. Requests with no recognized requirements are rejected. Uncertain evidence does not count as matched. This is evidence coverage, with no prediction of hiring decisions.
 
 The deterministic parser uses a fixed vocabulary and line-based headings. Experience and project matching relies on recognized skill mentions and does not verify duration or seniority. Unknown requirements and ambiguous evidence need review. Suggestions distinguish learning from existing evidence and never edit profiles. See [Phase 3.5 plan](PHASE_3_5_PLAN.md) for proposed further work.
+
+## Phase 3.5 — reviewed versions
+
+The API creates private drafts from an existing match and verified evidence. POST and GET /api/v1/resumes/{id}/tailored-drafts create and list drafts. GET /api/v1/tailored-drafts/{id} lists versions. POST /api/v1/tailored-drafts/{id}/versions accepts ordered claim IDs. GET /api/v1/tailored-drafts/{id}/versions/{version_id} retrieves a version, with /comparison and /quality for review. POST to the version's /approve records explicit approval. DELETE /api/v1/tailored-drafts/{id} removes the private draft.
+
+The deterministic provider prioritizes matching evidence and renders a bounded summary from verified skills. Quality measures evidence coverage, completeness, fixed section organization and simple entry-length readability. These heuristics cannot establish factual truth or predict hiring. Comparisons use extracted claims, not original formatting. No free-text claims are accepted.
+
+The provider interface permits future local evaluation. A local model would require sufficient RAM, license review, isolated execution and independent evidence validation. No model downloads, GPU requirement, external calls or provider activation are configured. Export is deferred for separate scope and security review.

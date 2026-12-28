@@ -204,3 +204,13 @@ Revision 0010_resume_matches adds immutable, owner-scoped match records with for
 Local verification passed 107 integration-enabled backend tests, 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency, dependency and scoped secret scans. Isolated tests covered evidence, cross-owner references, CSRF, concurrent duplicates, rate limits and failure handling. An initial cached-result UUID deserialization failure was corrected and the integration suite rerun. Deterministic coverage is limited to recognized terms and requires review.
 
 Hosted [Foundation run 52176306979](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52176306979) passed for implementation 8d69de7f5f05335acd4dce32b9b71845e7b4f7de. Matching integration passed and the scoped hosted-log scan found no credential signatures. Node 20 action deprecation warnings remain. Phase 3.5 awaits approval.
+
+## Phase 3.5 — reviewed resume generation
+
+Implemented deterministic job-specific drafts from private evidence and match results. Versions contain selected evidence IDs, with explicit approval and owner-scoped deletion. Comparison uses extracted claims rather than original file formatting. No original resume or profile is overwritten. Quality checks provide heuristic coverage, completeness, organization, evidence and readability guidance.
+
+Migration 0011_resume_drafts was rehearsed on a restored populated database before local application. The isolated integration suite verified ownership, CSRF, idempotency, versioning, approval and deletion. Local checks passed 109 backend and 2 frontend tests, Ruff, ESLint, TypeScript, Alembic consistency and dependency and scoped secret scans. The hosted [implementation push](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52338833863) and [PR checks](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52338868665) passed. The implementation commit is 19c5eae31297cc6ee35514835cc817e8bc910300. PR 3 merged with history preserved at 5ade02dc314c42f7b271648ec78113d49fbf66c2.
+
+Phase 3 roadmap capabilities are implemented for local development. PDF/DOCX export is deferred because the roadmap does not explicitly require export. Local model assistance remains disabled. Production encryption, retention operations, monitoring and deployment security remain outstanding.
+
+The [main merge verification](https://github.com/nitishrai8931/AI-Internship-hunter/actions/runs/52340457751) passed for 5ade02dc314c42f7b271648ec78113d49fbf66c2. Phase 4 job discovery is planned only and awaits approval.

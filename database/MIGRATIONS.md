@@ -89,3 +89,9 @@ Enable extraction with docker compose --profile resume-extract up -d --build res
 Adds private match results with a composite foreign key to the candidate draft, versioned input uniqueness, a bounded JSON result and forced RLS. The runtime may select and insert its own matches but cannot update or delete them. Raw job descriptions are not persisted. Draft deletion cascades to associated matches.
 
 This revision is forward-only. Verify a logical backup by restoring it in isolation, rehearse with populated data, compare counts and run alembic check before upgrading. Preserve existing volumes and recovery databases. Restore to a separate database for recovery.
+
+## 0011_resume_drafts
+
+Adds owner-scoped tailored resumes, immutable versions and approvals. Composite references bind drafts to the matching source. A fixed-search-path trigger validates selected evidence. The runtime cannot update versions or directly delete drafts. Scoped functions delete or prune owned drafts. Expiry is 30 days and source deletion cascades.
+
+The forward-only migration was verified by restoring a logical backup into an isolated database, rehearsing a populated upgrade and running Alembic consistency checks. Preserve volumes and recovery databases. Schedule independent production cleanup of expired records.

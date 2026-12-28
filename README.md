@@ -70,3 +70,7 @@ For native execution use separate terminals. Supply POSTGRES_DB, POSTGRES_USER s
 * In the configured API shell set `$env:INTEGRATION='1'` and repeat pytest to include live SQL and Redis checks.
 
 See [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [security](SECURITY.md) and [engineering instructions](AGENTS.md).
+
+## Resume tailoring
+
+Authenticated users can create a private tailored draft from an existing resume and match, retrieve versions, compare extracted claims, evaluate quality and explicitly approve or delete a draft. Approval leaves the source resume and profile unchanged. See [Phase 3 architecture](docs/PHASE_3_PLAN.md) for endpoints and limitations. Generation is deterministic and local. PDF/DOCX export and local model integration remain future options.
