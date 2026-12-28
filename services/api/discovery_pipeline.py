@@ -116,10 +116,45 @@ def run_batch(engine, pages, source="synthetic"):
 
 def operational_snapshot(conn):
     """Aggregate-only observations for a restricted operator."""
-    return dict(conn.execute(text("""
+    from .discovery_search import availability
+
+    snapshot = dict(
+        conn.execute(
+            text("""
         SELECT max(observed) FILTER (WHERE outcome='success') AS last_success,
           max(observed) FILTER (WHERE outcome<>'success') AS last_failure,
           (array_agg(retry_at ORDER BY observed DESC))[1] AS retry_at,
           coalesce(sum(requests) FILTER (WHERE observed>now()-interval '1 minute'),0) AS requests
         FROM app.job_attempts WHERE source=:source
-    """),{"source":FIXTURE.name}).mappings().one())
+    """),
+            {"source": FIXTURE.name},
+        )
+        .mappings()
+        .one()
+    )
+    for state in ("stale", "expired"):
+        snapshot[state] = conn.scalar(
+            select(func.count())
+            .select_from(jobs)
+            .where(jobs.c.source == FIXTURE.name, availability() == state)
+        )
+    snapshot["quota_exhausted"] = snapshot["requests"] >= FIXTURE.per_minute
+    snapshot["approved"] = conn.scalar(
+        select(sources.c.policy).where(sources.c.name == FIXTURE.name)
+    ) == FIXTURE.model_dump(mode="json")
+    snapshot["delay_seconds"] = (
+        conn.scalar(select(func.now())) - snapshot["last_success"]
+        if snapshot["last_success"]
+        else None
+    )
+    if snapshot["delay_seconds"] is not None:
+        snapshot["delay_seconds"] = snapshot["delay_seconds"].total_seconds()
+    snapshot["available"] = bool(
+        snapshot["approved"]
+        and snapshot["last_success"]
+        and (
+            not snapshot["last_failure"]
+            or snapshot["last_success"] > snapshot["last_failure"]
+        )
+    )
+    return snapshot

@@ -101,3 +101,56 @@ attempts = Table(
     Index("ix_attempt_source_time", "source", "observed"),
     schema="app",
 )
+
+from sqlalchemy import ForeignKeyConstraint, text
+
+saved = Table(
+    "discovery_settings",
+    Base.metadata,
+    Column("id", Uuid, primary_key=True),
+    Column(
+        "user_id", Uuid, ForeignKey("app.users.id", ondelete="CASCADE"), nullable=False
+    ),
+    Column("kind", Text, nullable=False),
+    Column("payload", JSONB, nullable=False),
+    Column("hours", Integer),
+    Column("due", DateTime(timezone=True)),
+    Column("expires", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("id", "user_id"),
+    CheckConstraint(
+        "kind IN ('search','preferences') AND (hours IS NULL OR (kind='search' AND hours BETWEEN 1 AND 168))",
+        name="kind",
+    ),
+    Index("ix_settings_due", "due"),
+    Index("ix_settings_owner", "user_id", "kind"),
+    Index(
+        "uq_settings_preferences",
+        "user_id",
+        unique=True,
+        postgresql_where=text("kind='preferences'"),
+    ),
+    schema="app",
+)
+runs = Table(
+    "discovery_runs",
+    Base.metadata,
+    Column("search_id", Uuid, primary_key=True),
+    Column("scheduled", DateTime(timezone=True), primary_key=True),
+    Column("user_id", Uuid, nullable=False),
+    Column("lease", Uuid),
+    Column("until_at", DateTime(timezone=True)),
+    Column("tries", Integer, nullable=False),
+    Column("state", Text, nullable=False),
+    Column("hits", Integer),
+    ForeignKeyConstraint(
+        ["search_id", "user_id"],
+        ["app.discovery_settings.id", "app.discovery_settings.user_id"],
+        ondelete="CASCADE",
+    ),
+    CheckConstraint(
+        "tries BETWEEN 1 AND 3 AND state IN ('running','retry','done','failed','cancelled')",
+        name="state",
+    ),
+    Index("ix_runs_owner", "user_id", "scheduled"),
+    schema="app",
+)

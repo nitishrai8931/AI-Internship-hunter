@@ -41,3 +41,39 @@ def test_rank():
         )[0]["score"]
         is None
     )
+
+
+def test_personalized_depth():
+    fact = VerifiedFact(
+        category="technical_skills",
+        value="Python",
+        evidence=Reference(block_id=uuid4(), start=0, end=6),
+    )
+    rows = [
+        {"id": str(i), "age": 3600, "payload": {"required": ["SQL"]}} for i in range(80)
+    ]
+    rows.append(
+        {
+            "id": "winner",
+            "age": 0,
+            "payload": {"required": ["Python"], "location": "Delhi"},
+        }
+    )
+    result = rank(
+        rows,
+        [fact],
+        [],
+        Preferences(),
+        {"locations": ["Delhi"], "minimum_stipend": 10, "currency": "USD"},
+    )
+    assert result[0]["id"] == "winner" and result[0]["preferences"]["stipend"] is None
+    assert result[0]["evidence"]["components"]["required_skills"]["requirements"][0][
+        "evidence"
+    ]
+    assert result == rank(
+        rows[::-1],
+        [fact],
+        [],
+        Preferences(),
+        {"locations": ["Delhi"], "minimum_stipend": 10, "currency": "USD"},
+    )

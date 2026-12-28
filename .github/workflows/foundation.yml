@@ -50,12 +50,14 @@ jobs:
           parses=(docker compose -p hunter-ci-parses -f compose.yaml -f tests/compose.sessions.yaml)
           resumes=(docker compose -p hunter-ci-resumes -f compose.yaml -f tests/compose.sessions.yaml)
           profiles=(docker compose -p hunter-ci-profiles -f compose.yaml -f tests/compose.sessions.yaml)
+          private_discovery=(docker compose -p hunter-ci-private-discovery -f compose.yaml -f tests/compose.sessions.yaml)
           sessions=(docker compose -p hunter-ci-sessions -f compose.yaml -f tests/compose.sessions.yaml)
           cleanup() {
             "${registration[@]}" down
             "${sessions[@]}" down
             "${verification[@]}" down
             "${profiles[@]}" down
+            "${private_discovery[@]}" down
             "${resumes[@]}" --profile resume-scan down
             "${tailors[@]}" down
             "${extracts[@]}" --profile resume-extract down
@@ -71,6 +73,7 @@ jobs:
           "${tailors[@]}" up --build -d --wait --wait-timeout 120 api
           "${extracts[@]}" up --build -d --wait --wait-timeout 120 api
           "${profiles[@]}" up --build -d --wait --wait-timeout 120 api
+          "${private_discovery[@]}" up --build -d --wait --wait-timeout 120 api
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < infrastructure/postgres/verify.sql
           "${registration[@]}" exec -T -u postgres postgres psql -X -v ON_ERROR_STOP=1 -U hunter_local -d "$POSTGRES_DB" < tests/identity.sql
           "${registration[@]}" run --rm --no-deps -e INTEGRATION=1 -e HOME=/tmp -v "$PWD/tests:/app/tests:ro" api sh -ec 'python -m pip install --disable-pip-version-check --no-cache-dir -q --target /tmp/deps pytest==9.2.0 httpx==0.29.0 && PYTHONPATH=/tmp/deps python -B -m pytest -p no:cacheprovider --tb=short -q'
@@ -91,6 +94,7 @@ jobs:
           "${extracts[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/match_stack.py
           "${extracts[@]}" --profile resume-extract up --build -d --no-deps resume-extract-worker
           "${profiles[@]}" run --rm --no-deps -v "$PWD/tests:/checks:ro" bootstrap python /checks/profile_stack.py
+          "${private_discovery[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/private_stack.py
           "${verification[@]}" run --rm --no-deps -e PYTHONPATH=/app -v "$PWD/tests:/checks:ro" bootstrap python /checks/verification_stack.py
           "${registration[@]}" exec -T api python -c "import urllib.request as u; u.urlopen('http://localhost:8000/live'); u.urlopen('http://localhost:8000/health')"
           curl -fsS http://localhost:3000/ | grep 'All systems operational' >/dev/null
